@@ -8,7 +8,7 @@
 `include "chlotzli/registers.svh"
 
 module chl_cut #(
-  parameter type data_t = logic,
+  parameter type data_t,
   parameter chl_pkg::cut_impl_e Impl = chl_pkg::CutElastic
 ) (
   input  logic  clk_i,

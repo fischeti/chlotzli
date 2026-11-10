@@ -10,7 +10,7 @@ A library of small, reusable SystemVerilog RTL cells.
 - Shared types and functions live in `chl_pkg`.
 - Modes and options are enums from `chl_pkg`, not `bit` parameters; a cell with several
   implementations takes an `Impl` enum.
-- Parameters a caller must always choose, like widths, have no default.
+- Parameters a caller must always choose, like widths and data types, have no default.
 - Flip-flop macros are `` `CHL_* `` in `include/chlotzli/registers.svh`.
 - Clocks are `clk_i`, active-low asynchronous resets are `rst_ni`.
 
