@@ -21,7 +21,7 @@ A library of small, reusable SystemVerilog RTL cells.
 
 ```toml
 [dependencies]
-chlotzli = { git = "<url>" }
+chlotzli = { git = "https://github.com/fischeti/chlotzli.git" }
 ```
 
 ## Development
