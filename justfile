@@ -33,6 +33,10 @@ test:
     if [ "$rc" -eq 0 ]; then echo "=== regression: PASS ==="; else echo "=== regression: FAIL ==="; fi
     exit $rc
 
+# Write the file list for slang-server: every source, so cells no testbench reaches resolve too.
+flist:
+    astli files -q > .slang/chlotzli.f
+
 # Remove build output.
 clean:
     astli clean

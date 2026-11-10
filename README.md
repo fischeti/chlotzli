@@ -34,6 +34,13 @@ just lint   # format check, lint, design check
 just test   # run every testbench
 ```
 
+For [slang-server](https://github.com/hudson-trading/slang-server), write its file list once,
+and again after adding files:
+
+```sh
+just flist
+```
+
 Commits run the hooks in `.pre-commit-config.yaml` (formatting, lint, design check, SPDX
 headers, typos, and a [conventional commit](https://www.conventionalcommits.org/) message).
 Install them once with [prek](https://github.com/j178/prek) or pre-commit:
