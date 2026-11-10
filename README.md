@@ -32,3 +32,9 @@ Needs [astli](https://astli.dev/), Verilator 5 and `just`.
 just lint   # format check, lint, design check
 just test   # run every testbench
 ```
+
+## License
+
+Licensed under the [Solderpad Hardware License v2.1](https://solderpad.org/licenses/SHL-2.1/), a
+wraparound of the Apache License 2.0; you may instead use it under Apache-2.0. See
+[LICENSE](LICENSE).

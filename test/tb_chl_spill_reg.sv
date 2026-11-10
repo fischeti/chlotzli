@@ -1,3 +1,6 @@
+// Copyright 2026 Tim Fischer
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
 // Random-stall testbench for `chl_spill_reg`: every item sent must come out once, in order.
 
 module tb_chl_spill_reg;

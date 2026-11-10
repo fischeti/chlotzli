@@ -1,3 +1,6 @@
+// Copyright 2026 Tim Fischer
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
 // Spill register: cuts every combinational path between its ports, including `ready`, at full
 // throughput. It holds up to two items; with `Bypass = 1` it is plain wires.
 

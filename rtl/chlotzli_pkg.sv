@@ -1,3 +1,6 @@
+// Copyright 2026 Tim Fischer
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
 // Shared types and functions for the chlotzli cells.
 
 package chlotzli_pkg;

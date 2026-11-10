@@ -1,3 +1,6 @@
+// Copyright 2026 Tim Fischer
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
 // Flip-flop macros. All flops reset asynchronously on the active-low `rst_ni` unless noted.
 
 `ifndef CHLOTZLI_REGISTERS_SVH
