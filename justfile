@@ -20,7 +20,7 @@ lint:
 
 # Build and run one testbench.
 sim top *args:
-    astli run --top {{top}} -- {{args}}
+    astli run --top {{top}} -- +verilator+quiet {{args}}
 
 # Run all testbenches.
 test:

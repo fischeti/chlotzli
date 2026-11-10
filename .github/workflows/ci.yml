@@ -23,7 +23,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: fischeti/astli-action@v0.5.2
       - uses: extractions/setup-just@v4
-      - name: Install Verilator
-        run: sudo apt-get install -y --no-install-recommends verilator
+      # Prebuilt binary; keep the version in step with the one used locally.
+      - uses: veryl-lang/setup-verilator@v2.1.0
+        with:
+          version: 5.054
       - run: just lint
       - run: just test
