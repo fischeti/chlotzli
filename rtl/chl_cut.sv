@@ -22,54 +22,59 @@ module chl_cut #(
   input  logic  ready_i,
   output data_t data_o
 );
-  if (Impl == chl_pkg::CutBypass) begin : gen_bypass
-    assign valid_o = valid_i;
-    assign ready_o = ready_i;
-    assign data_o  = data_i;
-
-  end else if (Impl == chl_pkg::CutElastic) begin : gen_elastic
-    data_t      mem_q[2];
-    logic       wr_ptr_q, rd_ptr_q;
-    logic [1:0] cnt_q; // items held, 0 to 2
-    logic       push, pop;
-
-    assign push    = valid_i && ready_o;
-    assign pop     = valid_o && ready_i;
-    assign ready_o = (cnt_q != 2'd2);
-    assign valid_o = (cnt_q != 2'd0);
-    assign data_o  = mem_q[rd_ptr_q];
-
-    for (genvar i = 0; i < 2; i++) begin : gen_entry
-      `CHL_FFLNR(mem_q[i], data_i, push && (wr_ptr_q == 1'(i)))
+  case (Impl)
+    chl_pkg::CutBypass: begin : gen_bypass
+      assign valid_o = valid_i;
+      assign ready_o = ready_i;
+      assign data_o  = data_i;
     end
 
-    `CHL_FF(wr_ptr_q, wr_ptr_q ^ push, 1'b0)
-    `CHL_FF(rd_ptr_q, rd_ptr_q ^ pop, 1'b0)
-    `CHL_FF(cnt_q, cnt_q + 2'(push) - 2'(pop), 2'd0)
+    chl_pkg::CutElastic: begin : gen_elastic
+      data_t      mem_q[2];
+      logic       wr_ptr_q, rd_ptr_q;
+      logic [1:0] cnt_q; // items held, 0 to 2
+      logic       push, pop;
 
-  end else if (Impl == chl_pkg::CutSkid) begin : gen_skid
-    data_t out_q, skid_q;
-    logic  out_valid_q, skid_valid_q;
-    logic  push, out_free, out_load, skid_load;
+      assign push    = valid_i && ready_o;
+      assign pop     = valid_o && ready_i;
+      assign ready_o = (cnt_q != 2'd2);
+      assign valid_o = (cnt_q != 2'd0);
+      assign data_o  = mem_q[rd_ptr_q];
 
-    assign push      = valid_i && ready_o;
-    // The output register can take an item: it is empty or hands its item on this cycle.
-    assign out_free  = !out_valid_q || ready_i;
-    // Refill the output from the skid register first, else straight from the input.
-    assign out_load  = out_free && (skid_valid_q || push);
-    // An item that arrives while the output is stalled waits in the skid register.
-    assign skid_load = push && !out_free;
+      for (genvar i = 0; i < 2; i++) begin : gen_entry
+        `CHL_FFLNR(mem_q[i], data_i, push && (wr_ptr_q == 1'(i)))
+      end
 
-    `CHL_FFLNR(out_q, skid_valid_q ? skid_q : data_i, out_load)
-    `CHL_FFLNR(skid_q, data_i, skid_load)
-    `CHL_FF(out_valid_q, out_free ? (skid_valid_q || push) : 1'b1, 1'b0)
-    `CHL_FF(skid_valid_q, (skid_valid_q || push) && !out_free, 1'b0)
+      `CHL_FF(wr_ptr_q, wr_ptr_q ^ push, 1'b0)
+      `CHL_FF(rd_ptr_q, rd_ptr_q ^ pop, 1'b0)
+      `CHL_FF(cnt_q, cnt_q + 2'(push) - 2'(pop), 2'd0)
+    end
 
-    assign ready_o = !skid_valid_q;
-    assign valid_o = out_valid_q;
-    assign data_o  = out_q;
+    chl_pkg::CutSkid: begin : gen_skid
+      data_t out_q, skid_q;
+      logic  out_valid_q, skid_valid_q;
+      logic  push, out_free, out_load, skid_load;
 
-  end else begin : gen_invalid
-    $fatal(1, "chl_cut: unknown Impl %0d", Impl);
-  end
+      assign push      = valid_i && ready_o;
+      // The output register can take an item: it is empty or hands its item on this cycle.
+      assign out_free  = !out_valid_q || ready_i;
+      // Refill the output from the skid register first, else straight from the input.
+      assign out_load  = out_free && (skid_valid_q || push);
+      // An item that arrives while the output is stalled waits in the skid register.
+      assign skid_load = push && !out_free;
+
+      `CHL_FFLNR(out_q, skid_valid_q ? skid_q : data_i, out_load)
+      `CHL_FFLNR(skid_q, data_i, skid_load)
+      `CHL_FF(out_valid_q, out_free ? (skid_valid_q || push) : 1'b1, 1'b0)
+      `CHL_FF(skid_valid_q, (skid_valid_q || push) && !out_free, 1'b0)
+
+      assign ready_o = !skid_valid_q;
+      assign valid_o = out_valid_q;
+      assign data_o  = out_q;
+    end
+
+    default: begin : gen_invalid
+      $fatal(1, "chl_cut: unknown Impl %0d", Impl);
+    end
+  endcase
 endmodule
