@@ -30,15 +30,16 @@ module chl_cut #(
     end
 
     chl_pkg::CutElastic: begin : gen_elastic
-      data_t      mem_q[2];
-      logic       wr_ptr_q, rd_ptr_q;
-      logic [1:0] cnt_q; // items held, 0 to 2
-      logic       push, pop;
+      data_t mem_q[2];
+      logic  wr_ptr_q, rd_ptr_q;
+      // Equal pointers mean empty or full; this tells them apart.
+      logic  full_q;
+      logic  push, pop;
 
       assign push    = valid_i && ready_o;
       assign pop     = valid_o && ready_i;
-      assign ready_o = (cnt_q != 2'd2);
-      assign valid_o = (cnt_q != 2'd0);
+      assign ready_o = !full_q;
+      assign valid_o = full_q || (wr_ptr_q != rd_ptr_q);
       assign data_o  = mem_q[rd_ptr_q];
 
       for (genvar i = 0; i < 2; i++) begin : gen_entry
@@ -47,7 +48,9 @@ module chl_cut #(
 
       `CHL_FF(wr_ptr_q, wr_ptr_q ^ push, 1'b0)
       `CHL_FF(rd_ptr_q, rd_ptr_q ^ pop, 1'b0)
-      `CHL_FF(cnt_q, cnt_q + 2'(push) - 2'(pop), 2'd0)
+      // Full stays full until a pop; it fills when a push meets one held item and nothing leaves.
+      // No push can happen while full.
+      `CHL_FF(full_q, full_q ? !pop : (push && !pop && (wr_ptr_q != rd_ptr_q)), 1'b0)
     end
 
     chl_pkg::CutSkid: begin : gen_skid
