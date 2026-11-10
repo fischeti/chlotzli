@@ -34,6 +34,14 @@ just lint   # format check, lint, design check
 just test   # run every testbench
 ```
 
+Commits run the hooks in `.pre-commit-config.yaml` (formatting, lint, design check, SPDX
+headers, typos, and a [conventional commit](https://www.conventionalcommits.org/) message).
+Install them once with [prek](https://github.com/j178/prek) or pre-commit:
+
+```sh
+prek install
+```
+
 ## License
 
 Licensed under the [Solderpad Hardware License v2.1](https://solderpad.org/licenses/SHL-2.1/), a
