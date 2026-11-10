@@ -1,5 +1,5 @@
 # Testbenches run by `just test`.
-tbs := "tb_chl_spill_reg"
+tbs := "tb_chl_cut"
 
 # `--top` for every testbench.
 tops := "--top " + replace(tbs, " ", " --top ")
