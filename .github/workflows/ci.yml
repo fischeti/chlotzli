@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request supersedes the run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # One job: lint and simulation share the setup, and the private repo pays per minute.
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: fischeti/astli-action@v0.5.2
+      - uses: extractions/setup-just@v4
+      - name: Install Verilator
+        run: sudo apt-get install -y --no-install-recommends verilator
+      - run: just lint
+      - run: just test

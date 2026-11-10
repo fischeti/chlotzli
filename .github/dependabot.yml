@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Also upgrades astli: each astli-action tag installs the astli release of the same version.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
