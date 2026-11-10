@@ -1,5 +1,5 @@
 # Testbenches run by `just test`.
-tbs := "tb_chl_cut tb_chl_find_first"
+tbs := "tb_chl_cut tb_chl_fifo tb_chl_find_first"
 
 # `--top` for every testbench.
 tops := "--top " + replace(tbs, " ", " --top ")

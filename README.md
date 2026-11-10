@@ -21,6 +21,7 @@ A library of small, reusable SystemVerilog RTL cells.
 | `chl_cut` | Cuts all combinational paths of a valid/ready handshake at full throughput. `Impl`: `CutElastic` (default; two-entry ring, data never moved), `CutSkid` (output register, `data_o` straight from a flop), `CutBypass` (wires). |
 | `chl_find_first` | Position of the first set bit, searching from the LSB or MSB (`Dir`). Log-depth tree; gives leading- and trailing-zero counts too. |
 
+| `chl_fifo` | Valid/ready FIFO of `Depth` items with a `flush_i` and an item count. No combinational path between the handshakes; full throughput from `Depth = 2`; any `Depth`, power of two or not. |
 ## Use
 
 ```toml

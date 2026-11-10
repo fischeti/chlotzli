@@ -10,6 +10,11 @@ package chl_pkg;
     return (n > 1) ? $clog2(n) : 1;
   endfunction
 
+  /// Width of a count from 0 to `n` inclusive; at least 1.
+  function automatic int unsigned count_width(int unsigned n);
+    return idx_width(n + 1);
+  endfunction
+
   /// Implementation of `chl_cut`.
   typedef enum logic [1:0] {
     /// Plain wires: no register, no latency.
