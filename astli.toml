@@ -1,0 +1,12 @@
+[package]
+name = "chlotzli"
+sources = ["rtl", "include", "test"]
+include-dirs = ["include"]
+dev = ["test/**"]
+
+[lint]
+deny = ["suspicious", "lowrisc", "restriction"]
+allow = ["explicit-begin"]
+
+[profile.dev]
+trace = false
