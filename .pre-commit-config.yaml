@@ -1,6 +1,7 @@
 # Checks that need no simulation, so a commit stays fast: `just test` runs the testbenches. The
 # message is checked on its own.
 default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 
 # LICENSE is kept verbatim as published, trailing whitespace included.
 exclude: ^LICENSE$
