@@ -11,7 +11,9 @@ A library of small, reusable SystemVerilog RTL cells.
 - Modes and options are enums from `chl_pkg`, not `bit` parameters; a cell with several
   implementations takes an `Impl` enum.
 - Parameters a caller must always choose, like widths and data types, have no default.
-- Flip-flop macros are `` `CHL_* `` in `include/chlotzli/registers.svh`.
+- Flip-flop macros are `` `CHL_* `` in `include/chlotzli/registers.svh`. They take plain signals
+  only: next state is a named `_d` signal (and a load enable its own signal) computed with
+  `assign` or `always_comb`, never an expression in the macro call.
 - Clocks are `clk_i`, active-low asynchronous resets are `rst_ni`.
 
 ## Cells
@@ -19,9 +21,9 @@ A library of small, reusable SystemVerilog RTL cells.
 | Cell | Description |
 |---|---|
 | `chl_cut` | Cuts all combinational paths of a valid/ready handshake at full throughput. `Impl`: `CutElastic` (default; two-entry ring, data never moved), `CutSkid` (output register, `data_o` straight from a flop), `CutBypass` (wires). |
+| `chl_fifo` | Valid/ready FIFO of `Depth` items with a `flush_i` and an item count. No combinational path between the handshakes; full throughput from `Depth = 2`; any `Depth`, power of two or not. |
 | `chl_find_first` | Position of the first set bit, searching from the LSB or MSB (`Dir`). Log-depth tree; gives leading- and trailing-zero counts too. |
 
-| `chl_fifo` | Valid/ready FIFO of `Depth` items with a `flush_i` and an item count. No combinational path between the handshakes; full throughput from `Depth = 2`; any `Depth`, power of two or not. |
 ## Use
 
 ```toml

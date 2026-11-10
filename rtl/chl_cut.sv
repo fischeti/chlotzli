@@ -30,11 +30,12 @@ module chl_cut #(
     end
 
     chl_pkg::CutElastic: begin : gen_elastic
-      data_t mem_q[2];
-      logic  wr_ptr_q, rd_ptr_q;
+      data_t      mem_q[2];
+      logic [1:0] mem_load;
+      logic       wr_ptr_q, wr_ptr_d, rd_ptr_q, rd_ptr_d;
       // Equal pointers mean empty or full; this tells them apart.
-      logic  full_q;
-      logic  push, pop;
+      logic       full_q, full_d;
+      logic       push, pop;
 
       assign push    = valid_i && ready_o;
       assign pop     = valid_o && ready_i;
@@ -42,20 +43,25 @@ module chl_cut #(
       assign valid_o = full_q || (wr_ptr_q != rd_ptr_q);
       assign data_o  = mem_q[rd_ptr_q];
 
-      for (genvar i = 0; i < 2; i++) begin : gen_entry
-        `CHL_FFLNR(mem_q[i], data_i, push && (wr_ptr_q == 1'(i)))
-      end
-
-      `CHL_FF(wr_ptr_q, wr_ptr_q ^ push, 1'b0)
-      `CHL_FF(rd_ptr_q, rd_ptr_q ^ pop, 1'b0)
+      assign wr_ptr_d = wr_ptr_q ^ push;
+      assign rd_ptr_d = rd_ptr_q ^ pop;
       // Full stays full until a pop; it fills when a push meets one held item and nothing leaves.
       // No push can happen while full.
-      `CHL_FF(full_q, full_q ? !pop : (push && !pop && (wr_ptr_q != rd_ptr_q)), 1'b0)
+      assign full_d   = full_q ? !pop : (push && !pop && (wr_ptr_q != rd_ptr_q));
+
+      for (genvar i = 0; i < 2; i++) begin : gen_entry
+        assign mem_load[i] = push && (wr_ptr_q == 1'(i));
+        `CHL_FFLNR(mem_q[i], data_i, mem_load[i])
+      end
+
+      `CHL_FF(wr_ptr_q, wr_ptr_d, 1'b0)
+      `CHL_FF(rd_ptr_q, rd_ptr_d, 1'b0)
+      `CHL_FF(full_q, full_d, 1'b0)
     end
 
     chl_pkg::CutSkid: begin : gen_skid
-      data_t out_q, skid_q;
-      logic  out_valid_q, skid_valid_q;
+      data_t out_q, out_d, skid_q;
+      logic  out_valid_q, out_valid_d, skid_valid_q, skid_valid_d;
       logic  push, out_free, out_load, skid_load;
 
       assign push      = valid_i && ready_o;
@@ -66,10 +72,14 @@ module chl_cut #(
       // An item that arrives while the output is stalled waits in the skid register.
       assign skid_load = push && !out_free;
 
-      `CHL_FFLNR(out_q, skid_valid_q ? skid_q : data_i, out_load)
+      assign out_d        = skid_valid_q ? skid_q : data_i;
+      assign out_valid_d  = out_free ? (skid_valid_q || push) : 1'b1;
+      assign skid_valid_d = (skid_valid_q || push) && !out_free;
+
+      `CHL_FFLNR(out_q, out_d, out_load)
       `CHL_FFLNR(skid_q, data_i, skid_load)
-      `CHL_FF(out_valid_q, out_free ? (skid_valid_q || push) : 1'b1, 1'b0)
-      `CHL_FF(skid_valid_q, (skid_valid_q || push) && !out_free, 1'b0)
+      `CHL_FF(out_valid_q, out_valid_d, 1'b0)
+      `CHL_FF(skid_valid_q, skid_valid_d, 1'b0)
 
       assign ready_o = !skid_valid_q;
       assign valid_o = out_valid_q;
