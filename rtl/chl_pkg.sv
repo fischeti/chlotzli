@@ -22,4 +22,12 @@ package chl_pkg;
     CutSkid
   } cut_impl_e;
 
+  /// Search direction of `chl_find_first`.
+  typedef enum logic {
+    /// The lowest set bit wins.
+    FindFromLsb,
+    /// The highest set bit wins.
+    FindFromMsb
+  } find_dir_e;
+
 endpackage

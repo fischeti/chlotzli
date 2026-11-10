@@ -8,7 +8,9 @@ A library of small, reusable SystemVerilog RTL cells.
 
 - Modules are named `chl_<name>`, e.g. `chl_cut`.
 - Shared types and functions live in `chl_pkg`.
-- A cell with several implementations takes an `Impl` parameter, an enum from `chl_pkg`.
+- Modes and options are enums from `chl_pkg`, not `bit` parameters; a cell with several
+  implementations takes an `Impl` enum.
+- Parameters a caller must always choose, like widths, have no default.
 - Flip-flop macros are `` `CHL_* `` in `include/chlotzli/registers.svh`.
 - Clocks are `clk_i`, active-low asynchronous resets are `rst_ni`.
 
@@ -17,6 +19,7 @@ A library of small, reusable SystemVerilog RTL cells.
 | Cell | Description |
 |---|---|
 | `chl_cut` | Cuts all combinational paths of a valid/ready handshake at full throughput. `Impl`: `CutElastic` (default; two-entry ring, data never moved), `CutSkid` (output register, `data_o` straight from a flop), `CutBypass` (wires). |
+| `chl_find_first` | Position of the first set bit, searching from the LSB or MSB (`Dir`). Log-depth tree; gives leading- and trailing-zero counts too. |
 
 ## Use
 
