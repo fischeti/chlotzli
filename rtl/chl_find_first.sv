@@ -13,6 +13,8 @@
 // A binary tree of depth `$clog2(Width)`: each node passes on the position from the child that
 // wins in direction `Dir`, so the delay grows with the logarithm of the width.
 
+`include "chlotzli/assertions.svh"
+
 module chl_find_first #(
   parameter int unsigned          Width,
   parameter chl_pkg::find_dir_e   Dir   = chl_pkg::FindFromLsb,
@@ -28,9 +30,7 @@ module chl_find_first #(
   // The tree is padded to a power of two; the padding bits never match, so they never win.
   localparam int unsigned NumLeaves = 2 ** IdxWidth;
 
-  if (Width == 0) begin : gen_invalid
-    $fatal(1, "chl_find_first: Width must be at least 1");
-  end
+  `CHL_STATIC_ASSERT(width, Width >= 1, "Width must be at least 1")
 
   // The bits that equal `Value`; the tree searches these for a one.
   logic [Width-1:0] match;

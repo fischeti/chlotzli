@@ -14,6 +14,8 @@ A library of small, reusable SystemVerilog RTL cells.
 - Flip-flop macros are `` `CHL_* `` in `include/chlotzli/registers.svh`. They take plain signals
   only: next state is a named `_d` signal (and a load enable its own signal) computed with
   `assign` or `always_comb`, never an expression in the macro call.
+- Parameter checks use `` `CHL_STATIC_ASSERT(name, cond, msg) `` from
+  `include/chlotzli/assertions.svh`, which stops elaboration with `msg` unless `cond` holds.
 - Clocks are `clk_i`, active-low asynchronous resets are `rst_ni`.
 
 ## Cells

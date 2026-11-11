@@ -14,6 +14,7 @@
 // `chl_find_first` tree over the requests; round robin runs a second tree over the requests above
 // the last winner and prefers its result, so the depth stays logarithmic in `NumReq`.
 
+`include "chlotzli/assertions.svh"
 `include "chlotzli/registers.svh"
 
 module chl_arbiter #(
@@ -36,9 +37,7 @@ module chl_arbiter #(
 
   typedef logic [IdxWidth-1:0] idx_t;
 
-  if (NumReq == 0) begin : gen_invalid_num_req
-    $fatal(1, "chl_arbiter: NumReq must be at least 1");
-  end
+  `CHL_STATIC_ASSERT(num_req, NumReq >= 1, "NumReq must be at least 1")
 
   logic any_req, accept;
   idx_t first_idx, pick_idx;

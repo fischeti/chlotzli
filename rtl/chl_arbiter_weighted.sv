@@ -13,6 +13,7 @@
 // effect from the next used grant. `req_i` reaches the outputs combinationally; `weight_i` and
 // `ready_i` only reach the state.
 
+`include "chlotzli/assertions.svh"
 `include "chlotzli/registers.svh"
 
 module chl_arbiter_weighted #(
@@ -38,12 +39,8 @@ module chl_arbiter_weighted #(
   typedef logic [IdxWidth-1:0] idx_t;
   typedef logic [WeightWidth-1:0] weight_t;
 
-  if (NumReq == 0) begin : gen_invalid_num_req
-    $fatal(1, "chl_arbiter_weighted: NumReq must be at least 1");
-  end
-  if (WeightWidth == 0) begin : gen_invalid_weight_width
-    $fatal(1, "chl_arbiter_weighted: WeightWidth must be at least 1");
-  end
+  `CHL_STATIC_ASSERT(num_req, NumReq >= 1, "NumReq must be at least 1")
+  `CHL_STATIC_ASSERT(weight_width, WeightWidth >= 1, "WeightWidth must be at least 1")
 
   // Turn state: the last winner, the grants it used in its turn, and whether it has more left.
   // At reset no turn is open and the search starts at 0.

@@ -12,6 +12,7 @@
 // The items sit in a ring of `Depth` registers that are written once and never moved; `data_o`
 // comes from a `Depth`:1 mux on the read pointer. Any `Depth` from 1 works, powers of two or not.
 
+`include "chlotzli/assertions.svh"
 `include "chlotzli/registers.svh"
 
 module chl_fifo #(
@@ -39,9 +40,7 @@ module chl_fifo #(
   typedef logic [PtrWidth-1:0] ptr_t;
   typedef logic [CountWidth-1:0] count_t;
 
-  if (Depth == 0) begin : gen_invalid
-    $fatal(1, "chl_fifo: Depth must be at least 1");
-  end
+  `CHL_STATIC_ASSERT(depth, Depth >= 1, "Depth must be at least 1")
 
   // Next ring position, wrapping after `Depth - 1`.
   function automatic ptr_t next_ptr(ptr_t ptr);

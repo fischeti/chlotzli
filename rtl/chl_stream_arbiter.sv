@@ -20,6 +20,7 @@
 // only three flags from each child (any input, any of rank 1, any of rank 2), so it is ready as
 // soon as the children are, and the data follows level by level instead of waiting for the root.
 
+`include "chlotzli/assertions.svh"
 `include "chlotzli/registers.svh"
 
 module chl_stream_arbiter #(
@@ -45,9 +46,7 @@ module chl_stream_arbiter #(
 
   typedef logic [IdxWidth-1:0] idx_t;
 
-  if (NumIn == 0) begin : gen_invalid_num_in
-    $fatal(1, "chl_stream_arbiter: NumIn must be at least 1");
-  end
+  `CHL_STATIC_ASSERT(num_in, NumIn >= 1, "NumIn must be at least 1")
 
   case (Impl)
     chl_pkg::StreamArbMux: begin : gen_mux
