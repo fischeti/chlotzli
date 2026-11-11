@@ -28,6 +28,7 @@ A library of small, reusable SystemVerilog RTL cells.
 | `chl_fifo` | Valid/ready FIFO of `Depth` items with a `flush_i` and an item count. No combinational path between the handshakes; full throughput from `Depth = 2`; any `Depth`, power of two or not. |
 | `chl_find_first` | Position of the first set bit, or clear bit with `Value = FindZero`, searching from the LSB or MSB (`Dir`). Log-depth tree; gives leading- and trailing-zero (or one) counts too. |
 | `chl_stream_arbiter` | Merges `NumIn` valid/ready streams into one, choosing as `chl_arbiter` does (same `Policy`), with `idx_o` naming the source. Order per input is kept; a stalled output holds. `Impl`: `StreamArbTree` (default; the data passes through the choice tree, so it settles with the choice) or `StreamArbMux` (a `chl_arbiter`, then a mux on its index). Both choose the same. |
+| `chl_stream_fork` | Forks one valid/ready stream into `NumOut`: every output takes every item once, each in its own time; the input moves on once all have. No `valid_o` depends on a `ready_i`. Handshakes only; `data_i` goes to every output directly. |
 
 ## Use
 
