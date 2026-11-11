@@ -1,31 +1,40 @@
 // Copyright 2026 Tim Fischer
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
-// Finds the first set bit of `in_i`, searching from the LSB or the MSB, and returns its position:
-// `in_i[idx_o]` is that bit whenever `found_o` is high. For a leading-zero count, take
-// `Width - 1 - idx_o` with `Dir = FindFromMsb`; for a trailing-zero count, `idx_o` with
-// `FindFromLsb`. `idx_o` is meaningless while `found_o` is low.
+// Finds the first bit of `in_i` that equals `Value` (a one by default), searching from the LSB or
+// the MSB, and returns its position: `in_i[idx_o]` is that bit whenever `found_o` is high.
+// `idx_o` is meaningless while `found_o` is low.
+//
+// With `Value = FindOne`, a leading-zero count is `Width - 1 - idx_o` with `Dir = FindFromMsb`,
+// and a trailing-zero count is `idx_o` with `FindFromLsb`; `FindZero` gives the counts of leading
+// and trailing ones the same way. While `found_o` is low the count is `Width`, which `idx_o` does
+// not give.
 //
 // A binary tree of depth `$clog2(Width)`: each node passes on the position from the child that
 // wins in direction `Dir`, so the delay grows with the logarithm of the width.
 
 module chl_find_first #(
-  parameter int unsigned        Width,
-  parameter chl_pkg::find_dir_e Dir = chl_pkg::FindFromLsb
+  parameter int unsigned          Width,
+  parameter chl_pkg::find_dir_e   Dir   = chl_pkg::FindFromLsb,
+  parameter chl_pkg::find_value_e Value = chl_pkg::FindOne
 ) (
   input  logic [Width-1:0] in_i,
-  /// Some bit of `in_i` is set.
+  /// Some bit of `in_i` equals `Value`.
   output logic             found_o,
-  /// Position of the first set bit.
+  /// Position of the first bit that equals `Value`.
   output logic [chl_pkg::idx_width(Width)-1:0] idx_o
 );
   localparam int unsigned IdxWidth  = chl_pkg::idx_width(Width);
-  // The tree is padded to a power of two; the padding bits are zero, so they never win.
+  // The tree is padded to a power of two; the padding bits never match, so they never win.
   localparam int unsigned NumLeaves = 2 ** IdxWidth;
 
   if (Width == 0) begin : gen_invalid
     $fatal(1, "chl_find_first: Width must be at least 1");
   end
+
+  // The bits that equal `Value`; the tree searches these for a one.
+  logic [Width-1:0] match;
+  assign match = (Value == chl_pkg::FindZero) ? ~in_i : in_i;
 
   // Level `k` has `NumLeaves >> k` nodes; level `IdxWidth` is the root.
   for (genvar k = 0; k <= IdxWidth; k++) begin : gen_level
@@ -33,7 +42,7 @@ module chl_find_first #(
     logic [(NumLeaves>>k)-1:0][IdxWidth-1:0] idx;
 
     if (k == 0) begin : gen_leaves
-      assign found = NumLeaves'(in_i);
+      assign found = NumLeaves'(match);
       for (genvar n = 0; n < NumLeaves; n++) begin : gen_leaf
         assign idx[n] = IdxWidth'(n);
       end

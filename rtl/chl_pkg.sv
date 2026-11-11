@@ -29,11 +29,19 @@ package chl_pkg;
 
   /// Search direction of `chl_find_first`.
   typedef enum logic {
-    /// The lowest set bit wins.
+    /// The lowest matching bit wins.
     FindFromLsb,
-    /// The highest set bit wins.
+    /// The highest matching bit wins.
     FindFromMsb
   } find_dir_e;
+
+  /// Bit value that `chl_find_first` searches for.
+  typedef enum logic {
+    /// Find a set bit.
+    FindOne,
+    /// Find a clear bit.
+    FindZero
+  } find_value_e;
 
   /// Policy of `chl_arbiter`.
   typedef enum logic {

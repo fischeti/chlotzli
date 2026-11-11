@@ -24,7 +24,7 @@ A library of small, reusable SystemVerilog RTL cells.
 | `chl_arbiter_weighted` | Weighted round robin: like `chl_arbiter`, but a winner keeps its turn for up to `weight_i` used grants while it keeps requesting, so shares follow the weights. A weight of 0 counts as 1. Weights are read only when a grant is used. |
 | `chl_cut` | Cuts all combinational paths of a valid/ready handshake at full throughput. `Impl`: `CutElastic` (default; two-entry ring, data never moved), `CutSkid` (output register, `data_o` straight from a flop), `CutBypass` (wires). |
 | `chl_fifo` | Valid/ready FIFO of `Depth` items with a `flush_i` and an item count. No combinational path between the handshakes; full throughput from `Depth = 2`; any `Depth`, power of two or not. |
-| `chl_find_first` | Position of the first set bit, searching from the LSB or MSB (`Dir`). Log-depth tree; gives leading- and trailing-zero counts too. |
+| `chl_find_first` | Position of the first set bit, or clear bit with `Value = FindZero`, searching from the LSB or MSB (`Dir`). Log-depth tree; gives leading- and trailing-zero (or one) counts too. |
 | `chl_stream_arbiter` | Merges `NumIn` valid/ready streams into one, choosing as `chl_arbiter` does (same `Policy`), with `idx_o` naming the source. Order per input is kept; a stalled output holds. `Impl`: `StreamArbTree` (default; the data passes through the choice tree, so it settles with the choice) or `StreamArbMux` (a `chl_arbiter`, then a mux on its index). Both choose the same. |
 
 ## Use

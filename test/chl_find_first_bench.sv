@@ -8,9 +8,10 @@
 // timed processes into coroutines, which compile slowly when large.
 
 module chl_find_first_bench #(
-  parameter int unsigned        Width     = 8,
-  parameter chl_pkg::find_dir_e Dir       = chl_pkg::FindFromLsb,
-  parameter int unsigned        NumRandom = 20000
+  parameter int unsigned          Width     = 8,
+  parameter chl_pkg::find_dir_e   Dir       = chl_pkg::FindFromLsb,
+  parameter chl_pkg::find_value_e Value     = chl_pkg::FindOne,
+  parameter int unsigned          NumRandom = 20000
 ) (
   output logic done_o
 );
@@ -24,19 +25,20 @@ module chl_find_first_bench #(
 
   chl_find_first #(
     .Width(Width),
-    .Dir  (Dir)
+    .Dir  (Dir),
+    .Value(Value)
   ) i_dut (
     .in_i   (in),
     .found_o(found),
     .idx_o  (idx)
   );
 
-  // `{found, idx}` of the first set bit in search order.
+  // `{found, idx}` of the first bit equal to `Value` in search order.
   function automatic logic [IdxWidth:0] find_ref(logic [Width-1:0] value);
     for (int unsigned i = 0; i < Width; i++) begin
       int unsigned pos;
       pos = (Dir == chl_pkg::FindFromMsb) ? (Width - 1 - i) : i;
-      if (value[pos]) return {1'b1, IdxWidth'(pos)};
+      if (value[pos] == (Value == chl_pkg::FindOne)) return {1'b1, IdxWidth'(pos)};
     end
     return '0;
   endfunction
@@ -67,8 +69,11 @@ module chl_find_first_bench #(
       {exp_found, exp_idx} = find_ref(in);
       #1;
       if ((found !== exp_found) || (exp_found && (idx !== exp_idx))) begin
-        $fatal(1, "Width %0d dir %0d: in %b: got found %b idx %0d, expected found %b idx %0d",
-               Width, Dir, in, found, idx, exp_found, exp_idx);
+        $fatal(
+            1,
+            "Width %0d dir %0d value %0d: in %b: got found %b idx %0d, expected found %b idx %0d",
+            Width, Dir, Value, in, found, idx, exp_found, exp_idx
+        );
       end
     end
     done_o = 1'b1;
