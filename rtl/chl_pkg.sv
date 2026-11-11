@@ -35,4 +35,23 @@ package chl_pkg;
     FindFromMsb
   } find_dir_e;
 
+  /// Policy of `chl_arbiter`.
+  typedef enum logic {
+    /// The lowest-indexed request wins.
+    ArbFixed,
+    /// The first request above the last accepted winner wins, wrapping around, so every request is
+    /// granted within `NumReq` accepted grants.
+    ArbRoundRobin
+  } arb_policy_e;
+
+  /// Implementation of `chl_stream_arbiter`. Both make the same choices and hold the same state.
+  typedef enum logic {
+    /// A `chl_arbiter` picks the input, then a `NumIn`:1 mux on its index selects the data, so the
+    /// data path starts only once the whole choice is made.
+    StreamArbMux,
+    /// The data passes through the choice tree itself: every node's choice selects its data at
+    /// once, so `data_o` settles about when `idx_o` does.
+    StreamArbTree
+  } stream_arb_impl_e;
+
 endpackage
