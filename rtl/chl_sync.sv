@@ -10,8 +10,11 @@
 //
 // One bit only: the bits of a bus would settle on different edges and could show a value that
 // never existed. Cross a bus as Gray code, where only one bit changes at a time, or with a
-// handshake. `rst_ni` resets every stage to `ResetValue`; its release must itself be synchronous
-// to `clk_i`.
+// handshake.
+//
+// `rst_ni` resets every stage to `ResetValue` at once and may be released at any time: every
+// stage then holds `ResetValue`, so only the first can see a change near an edge, and the chain
+// resolves it like any other. `chl_rst_sync` relies on this.
 
 `include "chlotzli/assertions.svh"
 `include "chlotzli/registers.svh"

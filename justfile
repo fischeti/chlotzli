@@ -1,5 +1,5 @@
 # Testbenches run by `just test`.
-tbs := "tb_chl_arbiter tb_chl_arbiter_weighted tb_chl_cdc_fifo tb_chl_cut tb_chl_fifo tb_chl_find_first tb_chl_stream_arbiter tb_chl_stream_demux tb_chl_stream_fork tb_chl_stream_join tb_chl_sync"
+tbs := "tb_chl_arbiter tb_chl_arbiter_weighted tb_chl_cdc_fifo tb_chl_cut tb_chl_fifo tb_chl_find_first tb_chl_rst_sync tb_chl_stream_arbiter tb_chl_stream_demux tb_chl_stream_fork tb_chl_stream_join tb_chl_sync"
 
 # `--top` for every testbench.
 tops := "--top " + replace(tbs, " ", " --top ")
