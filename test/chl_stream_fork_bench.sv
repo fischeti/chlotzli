@@ -3,8 +3,10 @@
 
 // One `chl_stream_fork` against a model of its marks. Every cycle, `valid_o` and `ready_o` must
 // match the model exactly. First `NumItems` items are sent by a source that holds each until it is
-// taken; there every output must take every item once, in order. Then the input toggles at random,
-// so items are also withdrawn half taken. Raises `done_o` after both phases.
+// taken; there every output must take every item once, in order. Then, once `random_go_i` rises,
+// the input toggles at random, so items are also withdrawn half taken; that breaks the valid/ready
+// rule, so the testbench switches the cells' checks of it off first. Raises `held_done_o` after the
+// first phase and `done_o` after both.
 
 module chl_stream_fork_bench #(
   parameter int unsigned NumOut,
@@ -14,6 +16,10 @@ module chl_stream_fork_bench #(
 ) (
   input  logic clk_i,
   input  logic rst_ni,
+  /// The held phase is over.
+  output logic held_done_o,
+  /// Start the random phase.
+  input  logic random_go_i,
   output logic done_o
 );
   logic in_valid, in_ready;
@@ -77,6 +83,7 @@ module chl_stream_fork_bench #(
     item          = 0;
     taken         = '0;
     random_cycles = 0;
+    held_done_o   = 1'b0;
     done_o        = 1'b0;
     for (int unsigned i = 0; i < NumOut; i++) received[i] = 0;
     @(posedge rst_ni);
@@ -104,7 +111,8 @@ module chl_stream_fork_bench #(
         if (in_valid && in_ready) item++;
         all_received = (item == NumItems);
         for (int unsigned i = 0; i < NumOut; i++) all_received &= (received[i] == NumItems);
-        if (all_received) held_phase = 1'b0;
+        held_done_o = all_received;
+        if (all_received && random_go_i) held_phase = 1'b0;
       end else begin
         random_cycles++;
       end

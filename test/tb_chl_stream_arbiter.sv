@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
 // Testbench for `chl_stream_arbiter`: per size and policy, one stream bench for each
-// implementation and one bench that runs both side by side, all in parallel.
+// implementation, all in parallel. `tb_chl_stream_arbiter_equiv` runs both side by side.
 
 module tb_chl_stream_arbiter;
   localparam int unsigned          NumConfigs           = 6;
@@ -17,7 +17,7 @@ module tb_chl_stream_arbiter;
   };
 
   logic clk, rst_n;
-  logic [NumConfigs-1:0] done_mux, done_tree, done_equiv;
+  logic [NumConfigs-1:0] done_mux, done_tree;
 
   initial begin
     clk = 1'b0;
@@ -50,19 +50,10 @@ module tb_chl_stream_arbiter;
       .rst_ni(rst_n),
       .done_o(done_tree[i])
     );
-
-    chl_stream_arbiter_equiv_bench #(
-      .NumIn (NumIns[i]),
-      .Policy(Policies[i])
-    ) i_equiv (
-      .clk_i (clk),
-      .rst_ni(rst_n),
-      .done_o(done_equiv[i])
-    );
   end
 
   initial begin
-    wait (&{done_mux, done_tree, done_equiv});
+    wait (&{done_mux, done_tree});
     $display("PASS: all sizes, policies and implementations");
     $finish;
   end

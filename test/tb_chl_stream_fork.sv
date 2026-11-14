@@ -8,7 +8,8 @@ module tb_chl_stream_fork;
   localparam int unsigned NumOuts[NumBenches] = '{1, 2, 3, 7};
 
   logic clk, rst_n;
-  logic [NumBenches-1:0] done;
+  logic [NumBenches-1:0] held_done, done;
+  logic random_go;
 
   initial begin
     clk = 1'b0;
@@ -25,10 +26,21 @@ module tb_chl_stream_fork;
     chl_stream_fork_bench #(
       .NumOut(NumOuts[i])
     ) i_bench (
-      .clk_i (clk),
-      .rst_ni(rst_n),
-      .done_o(done[i])
+      .clk_i      (clk),
+      .rst_ni     (rst_n),
+      .held_done_o(held_done[i]),
+      .random_go_i(random_go),
+      .done_o     (done[i])
     );
+  end
+
+  // The random phase withdraws items, which the fork's own check reports; switch the checks off
+  // once every bench is past its held phase. `$assertoff` here acts on every assertion.
+  initial begin
+    random_go = 1'b0;
+    wait (&held_done);
+    $assertoff;
+    random_go = 1'b1;
   end
 
   initial begin

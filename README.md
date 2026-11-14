@@ -16,6 +16,10 @@ A library of small, reusable SystemVerilog RTL cells.
   `assign` or `always_comb`, never an expression in the macro call.
 - Parameter checks use `` `CHL_STATIC_ASSERT(name, cond, msg) `` from
   `include/chlotzli/assertions.svh`, which stops elaboration with `msg` unless `cond` holds.
+- Run-time checks live outside the RTL, in `checks/`: one checker module per cell, attached to
+  every instance with `bind`. They use `` `CHL_ASSERT `` and `` `CHL_ASSERT_STREAM `` from the same
+  file. Every clocked stream cell checks that each stream it takes in keeps `valid` and its item
+  until `ready`.
 - Clocks are `clk_i`, active-low asynchronous resets are `rst_ni`.
 
 ## Cells
@@ -42,6 +46,18 @@ A library of small, reusable SystemVerilog RTL cells.
 [dependencies]
 chlotzli = { git = "https://github.com/fischeti/chlotzli.git" }
 ```
+
+The run-time checks come with the `checks` feature, which is off for dependents. To have them in
+simulation, give your package a feature that turns it on:
+
+```toml
+[features]
+sim = { dependencies = ["chlotzli/checks"] }
+```
+
+A package's own features are on by default when you work in it, so pass `--no-features` where the
+checks must stay out, such as the file list for synthesis. Without astli, add `checks/` to the
+simulation file list only.
 
 ## Development
 
