@@ -38,6 +38,7 @@ A library of small, reusable SystemVerilog RTL cells.
 | `chl_stream_demux` | Sends each item of one valid/ready stream to the output `sel_i` names; `sel_i` holds with the item. A `sel_i` that names no output leaves the item waiting. Handshakes only, combinational. |
 | `chl_stream_fork` | Forks one valid/ready stream into `NumOut`: every output takes every item once, each in its own time; the input moves on once all have. No `valid_o` depends on a `ready_i`. Handshakes only; `data_i` goes to every output directly. |
 | `chl_stream_join` | Joins `NumIn` valid/ready streams: an item goes out once every input offers one, and all inputs are taken together. Handshakes only, combinational. |
+| `chl_stream_mux` | Passes on the valid/ready stream and data of the input `sel_i` names; the others wait. `sel_i` holds while the output waits. A `sel_i` that names no input offers nothing. Combinational. |
 | `chl_sync` | Brings one bit into the `clk_i` domain through `Stages` flops (at least 2, no default), reset to `ResetValue`. One bit only; cross buses as Gray code or with a handshake. |
 
 ## Use
