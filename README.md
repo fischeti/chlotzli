@@ -11,6 +11,9 @@ A library of small, reusable SystemVerilog RTL cells.
 - Modes and options are enums from `chl_pkg`, not `bit` parameters; a cell with several
   implementations takes an `Impl` enum.
 - Parameters a caller must always choose, like widths and data types, have no default.
+- A port that carries several items, one per stream or one per part of a wider item, is a packed
+  array `data_t [N-1:0]` with item 0 in the low bits, so a caller's vectors connect to it directly.
+  So `data_t` must be a packed type.
 - Flip-flop macros are `` `CHL_* `` in `include/chlotzli/registers.svh`. They take plain signals
   only: next state is a named `_d` signal (and a load enable its own signal) computed with
   `assign` or `always_comb`, never an expression in the macro call.

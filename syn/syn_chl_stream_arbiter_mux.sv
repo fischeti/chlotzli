@@ -14,12 +14,6 @@ module syn_chl_stream_arbiter_mux (
   output logic [15:0]      data_o,
   output logic [1:0]       idx_o
 );
-  logic [15:0] data[4];
-
-  for (genvar i = 0; i < 4; i++) begin : gen_data
-    assign data[i] = data_i[i];
-  end
-
   chl_stream_arbiter #(
     .data_t(logic [15:0]),
     .NumIn (4),
@@ -30,7 +24,7 @@ module syn_chl_stream_arbiter_mux (
     .rst_ni (rst_ni),
     .valid_i(valid_i),
     .ready_o(ready_o),
-    .data_i (data),
+    .data_i (data_i),
     .valid_o(valid_o),
     .ready_i(ready_i),
     .data_o (data_o),

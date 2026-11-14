@@ -31,15 +31,15 @@ module chl_stream_xbar #(
   /// Input handshakes.
   input  logic [NumIn-1:0] valid_i,
   output logic [NumIn-1:0] ready_o,
-  input  data_t            data_i[NumIn],
+  input  data_t [NumIn-1:0] data_i,
   /// Output each input item goes to.
-  input  logic [chl_pkg::idx_width(NumOut)-1:0] sel_i[NumIn],
+  input  logic [NumIn-1:0][chl_pkg::idx_width(NumOut)-1:0] sel_i,
   /// Output handshakes.
-  output logic [NumOut-1:0] valid_o,
-  input  logic [NumOut-1:0] ready_i,
-  output data_t             data_o[NumOut],
+  output logic [NumOut-1:0]  valid_o,
+  input  logic [NumOut-1:0]  ready_i,
+  output data_t [NumOut-1:0] data_o,
   /// Input each output item comes from; meaningless while its `valid_o` is low.
-  output logic [chl_pkg::idx_width(NumIn)-1:0] idx_o[NumOut]
+  output logic [NumOut-1:0][chl_pkg::idx_width(NumIn)-1:0] idx_o
 );
   `CHL_STATIC_ASSERT(num_in, NumIn >= 1, "NumIn must be at least 1")
   `CHL_STATIC_ASSERT(num_out, NumOut >= 1, "NumOut must be at least 1")

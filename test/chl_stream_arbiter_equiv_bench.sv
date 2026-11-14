@@ -20,11 +20,11 @@ module chl_stream_arbiter_equiv_bench #(
   typedef logic [IdxWidth-1:0] idx_t;
   typedef logic [15:0] data_t;
 
-  logic [NumIn-1:0] in_valid, mux_ready, tree_ready;
-  data_t            in_data[NumIn];
-  logic             out_ready, mux_valid, tree_valid;
-  data_t            mux_data, tree_data;
-  idx_t             mux_idx, tree_idx;
+  logic [NumIn-1:0]  in_valid, mux_ready, tree_ready;
+  data_t [NumIn-1:0] in_data;
+  logic  out_ready, mux_valid, tree_valid;
+  data_t mux_data, tree_data;
+  idx_t  mux_idx, tree_idx;
 
   chl_stream_arbiter #(
     .data_t(data_t),

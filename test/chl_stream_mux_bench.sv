@@ -25,11 +25,11 @@ module chl_stream_mux_bench #(
     logic [15:0] seq;
   } item_t;
 
-  logic [NumIn-1:0] in_valid, in_ready;
-  item_t            in_data[NumIn];
-  idx_t             sel;
-  logic             out_valid, out_ready;
-  item_t            out_data;
+  logic [NumIn-1:0]  in_valid, in_ready;
+  item_t [NumIn-1:0] in_data;
+  idx_t  sel;
+  logic  out_valid, out_ready;
+  item_t out_data;
 
   chl_stream_mux #(
     .data_t(item_t),

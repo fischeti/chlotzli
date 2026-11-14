@@ -20,9 +20,9 @@ module chl_stream_mux #(
   parameter int unsigned NumIn
 ) (
   /// Input handshakes.
-  input  logic [NumIn-1:0] valid_i,
-  output logic [NumIn-1:0] ready_o,
-  input  data_t            data_i[NumIn],
+  input  logic [NumIn-1:0]  valid_i,
+  output logic [NumIn-1:0]  ready_o,
+  input  data_t [NumIn-1:0] data_i,
   /// Input the output item comes from.
   input  logic [chl_pkg::idx_width(NumIn)-1:0] sel_i,
   /// Output handshake.

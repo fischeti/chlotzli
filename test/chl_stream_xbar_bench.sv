@@ -32,12 +32,12 @@ module chl_stream_xbar_bench #(
     logic [15:0] seq;
   } item_t;
 
-  logic [NumIn-1:0]  in_valid, in_ready;
-  item_t             in_data[NumIn];
-  out_idx_t          in_sel[NumIn];
-  logic [NumOut-1:0] out_valid, out_ready;
-  item_t             out_data[NumOut];
-  in_idx_t           out_idx[NumOut];
+  logic [NumIn-1:0]     in_valid, in_ready;
+  item_t [NumIn-1:0]    in_data;
+  out_idx_t [NumIn-1:0] in_sel;
+  logic [NumOut-1:0]    out_valid, out_ready;
+  item_t [NumOut-1:0]   out_data;
+  in_idx_t [NumOut-1:0] out_idx;
 
   chl_stream_xbar #(
     .data_t(item_t),
@@ -104,13 +104,13 @@ module chl_stream_xbar_bench #(
   end
 
   // Items taken per input, and each output as it was in the last cycle.
-  int unsigned       received[NumIn];
-  int unsigned       total;
-  logic [NumOut-1:0] stalled;
-  item_t             stalled_data[NumOut];
-  logic [NumOut-1:0] expected_valid;
-  logic [NumIn-1:0]  expected_ready;
-  in_idx_t           src;
+  int unsigned        received[NumIn];
+  int unsigned        total;
+  logic [NumOut-1:0]  stalled;
+  item_t [NumOut-1:0] stalled_data;
+  logic [NumOut-1:0]  expected_valid;
+  logic [NumIn-1:0]   expected_ready;
+  in_idx_t            src;
 
   initial begin
     for (int unsigned i = 0; i < NumIn; i++) received[i] = 0;

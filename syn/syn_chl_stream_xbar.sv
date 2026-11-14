@@ -15,21 +15,6 @@ module syn_chl_stream_xbar (
   output logic [2:0][15:0] data_o,
   output logic [2:0][1:0]  idx_o
 );
-  logic [15:0] in_data[4];
-  logic [1:0]  in_sel[4];
-  logic [15:0] out_data[3];
-  logic [1:0]  out_idx[3];
-
-  for (genvar i = 0; i < 4; i++) begin : gen_in
-    assign in_data[i] = data_i[i];
-    assign in_sel[i]  = sel_i[i];
-  end
-
-  for (genvar o = 0; o < 3; o++) begin : gen_out
-    assign data_o[o] = out_data[o];
-    assign idx_o[o]  = out_idx[o];
-  end
-
   chl_stream_xbar #(
     .data_t(logic [15:0]),
     .NumIn (4),
@@ -39,11 +24,11 @@ module syn_chl_stream_xbar (
     .rst_ni (rst_ni),
     .valid_i(valid_i),
     .ready_o(ready_o),
-    .data_i (in_data),
-    .sel_i  (in_sel),
+    .data_i (data_i),
+    .sel_i  (sel_i),
     .valid_o(valid_o),
     .ready_i(ready_i),
-    .data_o (out_data),
-    .idx_o  (out_idx)
+    .data_o (data_o),
+    .idx_o  (idx_o)
   );
 endmodule

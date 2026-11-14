@@ -26,11 +26,11 @@ module chl_stream_arbiter_bench #(
     logic [15:0] seq;
   } item_t;
 
-  logic [NumIn-1:0] in_valid, in_ready;
-  item_t            in_data[NumIn];
-  logic             out_valid, out_ready;
-  item_t            out_data;
-  idx_t             idx;
+  logic [NumIn-1:0]  in_valid, in_ready;
+  item_t [NumIn-1:0] in_data;
+  logic  out_valid, out_ready;
+  item_t out_data;
+  idx_t  idx;
 
   chl_stream_arbiter #(
     .data_t(item_t),

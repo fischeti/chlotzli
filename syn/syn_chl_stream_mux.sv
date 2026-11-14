@@ -12,19 +12,13 @@ module syn_chl_stream_mux (
   input  logic             ready_i,
   output logic [15:0]      data_o
 );
-  logic [15:0] data[5];
-
-  for (genvar i = 0; i < 5; i++) begin : gen_data
-    assign data[i] = data_i[i];
-  end
-
   chl_stream_mux #(
     .data_t(logic [15:0]),
     .NumIn (5)
   ) i_mux (
     .valid_i(valid_i),
     .ready_o(ready_o),
-    .data_i (data),
+    .data_i (data_i),
     .sel_i  (sel_i),
     .valid_o(valid_o),
     .ready_i(ready_i),

@@ -15,7 +15,7 @@ module chl_stream_arbiter_checks #(
   input logic [NumIn-1:0] valid_i,
   /// The cell's `ready_o`.
   input logic [NumIn-1:0] ready_i,
-  input data_t            data_i[NumIn]
+  input data_t [NumIn-1:0] data_i
 );
   for (genvar i = 0; i < NumIn; i++) begin : gen_in
     `CHL_ASSERT_STREAM(in, valid_i[i], ready_i[i], data_i[i])

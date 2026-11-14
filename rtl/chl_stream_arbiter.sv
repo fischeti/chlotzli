@@ -34,11 +34,11 @@ module chl_stream_arbiter #(
   /// Input handshakes.
   input  logic [NumIn-1:0] valid_i,
   output logic [NumIn-1:0] ready_o,
-  input  data_t            data_i[NumIn],
+  input  data_t [NumIn-1:0] data_i,
   /// Output handshake.
-  output logic             valid_o,
-  input  logic             ready_i,
-  output data_t            data_o,
+  output logic  valid_o,
+  input  logic  ready_i,
+  output data_t data_o,
   /// Input the output item comes from; meaningless while `valid_o` is low.
   output logic [chl_pkg::idx_width(NumIn)-1:0] idx_o
 );
@@ -113,8 +113,8 @@ module chl_stream_arbiter #(
               assign any[n]   = 1'b0;
               assign above[n] = 1'b0;
               assign held[n]  = 1'b0;
-              // Never chosen; any input's data avoids a cast of `data_t`.
-              assign data[n]  = data_i[NumIn-1];
+              // Never chosen.
+              assign data[n]  = '0;
             end
           end
         end else begin : gen_nodes

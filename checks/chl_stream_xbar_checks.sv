@@ -18,8 +18,8 @@ module chl_stream_xbar_checks #(
   input logic [NumIn-1:0] valid_i,
   /// The cell's `ready_o`.
   input logic [NumIn-1:0] ready_i,
-  input data_t            data_i[NumIn],
-  input logic [chl_pkg::idx_width(NumOut)-1:0] sel_i[NumIn]
+  input data_t [NumIn-1:0] data_i,
+  input logic [NumIn-1:0][chl_pkg::idx_width(NumOut)-1:0] sel_i
 );
   for (genvar i = 0; i < NumIn; i++) begin : gen_in
     `CHL_ASSERT_STREAM(in, valid_i[i], ready_i[i], data_i[i])
