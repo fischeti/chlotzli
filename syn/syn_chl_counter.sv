@@ -16,7 +16,8 @@ module syn_chl_counter (
   output logic       overflow_o
 );
   chl_counter #(
-    .Width(8)
+    .Width     (8),
+    .ResetValue(8'h80)
   ) i_counter (
     .clk_i     (clk_i),
     .rst_ni    (rst_ni),

@@ -3,8 +3,8 @@
 
 // Up/down counter of `Width` bits that wraps around. In a cycle with `en_i`, the count moves by
 // `step_i`, up or down as `down_i` says; tie `step_i` to 1 for a plain counter. `load_i` sets the
-// count to `d_i` instead, and `clear_i` to zero; `clear_i` wins over `load_i`, and either over
-// `en_i`. The count resets to zero.
+// count to `d_i` instead, and `clear_i` back to `ResetValue`, as a reset would; `clear_i` wins over
+// `load_i`, and either over `en_i`. The count resets to `ResetValue`.
 //
 // `overflow_o` is high in a cycle where the count wraps: it moves up past the top, or down below
 // zero. It depends combinationally on the inputs and the count, and is low in a cycle where
@@ -14,11 +14,13 @@
 `include "chlotzli/registers.svh"
 
 module chl_counter #(
-  parameter int unsigned Width
+  parameter int unsigned      Width,
+  /// Count after reset and after `clear_i`.
+  parameter logic [Width-1:0] ResetValue = '0
 ) (
   input  logic             clk_i,
   input  logic             rst_ni,
-  /// Set the count to zero.
+  /// Set the count to `ResetValue`.
   input  logic             clear_i,
   /// Set the count to `d_i`.
   input  logic             load_i,
@@ -49,12 +51,12 @@ module chl_counter #(
   always_comb begin
     count_d = moved[Width-1:0];
     if (load_i) count_d = d_i;
-    if (clear_i) count_d = '0;
+    if (clear_i) count_d = ResetValue;
   end
 
   assign count_load = clear_i || load_i || en_i;
   assign q_o        = count_q;
   assign overflow_o = en_i && !load_i && !clear_i && moved[Width];
 
-  `CHL_FFL(count_q, count_d, count_load, '0)
+  `CHL_FFL(count_q, count_d, count_load, ResetValue)
 endmodule

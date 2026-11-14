@@ -3,11 +3,13 @@
 
 // One `chl_counter` driven with random inputs every cycle, against a model that counts in plain
 // integers. Steps are 1 half of the time and random otherwise, so the count both walks through
-// every value of narrow counters and wraps often. The count must start at zero, and in every cycle
-// `q_o` and `overflow_o` must match the model. Raises `done_o` after `NumCycles` cycles.
+// every value of narrow counters and wraps often. The count must start at `ResetValue`, and in
+// every cycle `q_o` and `overflow_o` must match the model. Raises `done_o` after `NumCycles`
+// cycles.
 
 module chl_counter_bench #(
   parameter int unsigned Width,
+  parameter int unsigned ResetValue,
   parameter int unsigned NumCycles = 5000
 ) (
   input  logic clk_i,
@@ -22,7 +24,8 @@ module chl_counter_bench #(
   count_t d, step, q;
 
   chl_counter #(
-    .Width(Width)
+    .Width     (Width),
+    .ResetValue(count_t'(ResetValue))
   ) i_dut (
     .clk_i     (clk_i),
     .rst_ni    (rst_ni),
@@ -47,7 +50,7 @@ module chl_counter_bench #(
     down   = 1'b0;
     d      = '0;
     step   = '0;
-    count  = 0;
+    count  = int'(count_t'(ResetValue));
     done_o = 1'b0;
     @(posedge rst_ni);
     for (int unsigned c = 0; c < NumCycles; c++) begin
@@ -68,7 +71,7 @@ module chl_counter_bench #(
         $fatal(1, "Width %0d: overflow_o %0b, expected %0b (count %0d, %s %0d)", Width, overflow,
                expected_overflow, count, down ? "down" : "up", step);
       end
-      if (clear) count = 0;
+      if (clear) count = int'(count_t'(ResetValue));
       else if (load) count = int'(d);
       else if (en) count = (moved + Range) % Range;
     end
