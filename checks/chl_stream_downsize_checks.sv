@@ -11,12 +11,12 @@ module chl_stream_downsize_checks #(
   parameter type         data_t,
   parameter int unsigned Ratio
 ) (
-  input logic  clk_i,
-  input logic  rst_ni,
-  input logic  valid_i,
+  input logic clk_i,
+  input logic rst_ni,
+  input logic valid_i,
   /// The cell's `ready_o`.
-  input logic  ready_i,
-  input data_t data_i[Ratio]
+  input logic ready_i,
+  input data_t [Ratio-1:0] data_i
 );
   `CHL_ASSERT_STREAM(in, valid_i, ready_i, data_i)
 endmodule

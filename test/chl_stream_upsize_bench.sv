@@ -20,7 +20,7 @@ module chl_stream_upsize_bench #(
 
   logic  in_valid, in_ready, out_valid, out_ready;
   item_t in_data;
-  item_t out_data[Ratio];
+  item_t [Ratio-1:0] out_data;
 
   chl_stream_upsize #(
     .data_t(item_t),
@@ -68,7 +68,7 @@ module chl_stream_upsize_bench #(
   // Parts taken towards the current output item, output items taken, and the last cycle's output.
   int unsigned parts, received;
   logic        last, expected_valid, expected_ready, stalled;
-  item_t       stalled_data[Ratio];
+  item_t [Ratio-1:0] stalled_data;
 
   initial begin
     parts    = 0;

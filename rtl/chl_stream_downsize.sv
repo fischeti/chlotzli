@@ -1,10 +1,12 @@
 // Copyright 2026 Tim Fischer
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
-// Splits every item of a valid/ready stream into `Ratio` items, `data_i[0]` first and
-// `data_i[Ratio-1]` last. The output runs at full throughput: one part goes out per cycle, and the
-// input item is taken together with its last part. `Ratio = 1` passes the stream through
-// unchanged.
+// Splits every item of a valid/ready stream into `Ratio` items, `data_i[0]`, in the low bits, first
+// and `data_i[Ratio-1]` last. `data_i` is a packed array, so `data_t` must be a packed type, and a
+// vector `Ratio` times as wide connects to it directly.
+//
+// The output runs at full throughput: one part goes out per cycle, and the input item is taken
+// together with its last part. `Ratio = 1` passes the stream through unchanged.
 //
 // Nothing is stored but a `chl_counter` of the parts sent: the input item stays offered until its
 // last part goes out, and `data_o` comes from a `Ratio`:1 mux on the count. So it relies on the
@@ -18,12 +20,12 @@ module chl_stream_downsize #(
   parameter type         data_t,
   parameter int unsigned Ratio
 ) (
-  input  logic  clk_i,
-  input  logic  rst_ni,
+  input  logic clk_i,
+  input  logic rst_ni,
   /// Input handshake.
-  input  logic  valid_i,
-  output logic  ready_o,
-  input  data_t data_i[Ratio],
+  input  logic valid_i,
+  output logic ready_o,
+  input  data_t [Ratio-1:0] data_i,
   /// Output handshake.
   output logic  valid_o,
   input  logic  ready_i,

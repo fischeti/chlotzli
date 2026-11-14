@@ -18,9 +18,9 @@ module chl_stream_downsize_bench #(
 );
   typedef logic [15:0] item_t;
 
-  logic  in_valid, in_ready, out_valid, out_ready;
-  item_t in_data[Ratio];
-  item_t out_data;
+  logic in_valid, in_ready, out_valid, out_ready;
+  item_t [Ratio-1:0] in_data;
+  item_t             out_data;
 
   chl_stream_downsize #(
     .data_t(item_t),
@@ -42,7 +42,7 @@ module chl_stream_downsize_bench #(
   initial begin
     sent     = 0;
     in_valid = 1'b0;
-    for (int unsigned k = 0; k < Ratio; k++) in_data[k] = '0;
+    in_data  = '0;
     @(posedge rst_ni);
     while (sent < NumIn) begin
       @(posedge clk_i);

@@ -1,10 +1,13 @@
 // Copyright 2026 Tim Fischer
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
-// Gathers every `Ratio` items of a valid/ready stream into one: `data_o[0]` is the first of them,
-// `data_o[Ratio-1]` the last. The first `Ratio - 1` are taken as they come and held in registers;
-// the last passes straight through, so the output item goes out in the cycle its last part comes
-// in, and the input runs at full throughput. `Ratio = 1` passes the stream through unchanged.
+// Gathers every `Ratio` items of a valid/ready stream into one: `data_o[0]`, in the low bits, is
+// the first of them, `data_o[Ratio-1]` the last. `data_o` is a packed array, so `data_t` must be a
+// packed type, and a vector `Ratio` times as wide connects to it directly.
+//
+// The first `Ratio - 1` items are taken as they come and held in registers; the last passes
+// straight through, so the output item goes out in the cycle its last part comes in, and the input
+// runs at full throughput. `Ratio = 1` passes the stream through unchanged.
 //
 // There is no way to send out a partial item: every output item is made of `Ratio` input items.
 //
@@ -29,7 +32,7 @@ module chl_stream_upsize #(
   /// Output handshake.
   output logic  valid_o,
   input  logic  ready_i,
-  output data_t data_o[Ratio]
+  output data_t [Ratio-1:0] data_o
 );
   localparam int unsigned CountWidth = chl_pkg::idx_width(Ratio);
 
