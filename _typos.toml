@@ -1,0 +1,5 @@
+# Settings for the `typos` spell checker in the pre-commit hooks.
+
+[default]
+# SystemVerilog based literals such as `16'hace1` are numbers, not words; the hook would "fix" them.
+extend-ignore-re = ["[0-9]*'[sS]?[hH][0-9a-fA-F_xXzZ?]+\\b"]
