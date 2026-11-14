@@ -35,12 +35,10 @@ module chl_stream_mux #(
 
   `CHL_STATIC_ASSERT(num_in, NumIn >= 1, "NumIn must be at least 1")
 
-  // The chosen input, one-hot; zero if `sel_i` names none.
+  // The chosen input, one-hot. A `sel_i` that names no input shifts the one out, leaving zero.
   logic [NumIn-1:0] chosen;
 
-  for (genvar i = 0; i < NumIn; i++) begin : gen_in
-    assign chosen[i] = (sel_i == IdxWidth'(i));
-  end
+  assign chosen = NumIn'(1) << sel_i;
 
   assign valid_o = |(chosen & valid_i);
   assign ready_o = chosen & {NumIn{ready_i}};

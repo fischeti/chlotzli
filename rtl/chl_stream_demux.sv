@@ -25,16 +25,12 @@ module chl_stream_demux #(
   output logic [NumOut-1:0] valid_o,
   input  logic [NumOut-1:0] ready_i
 );
-  localparam int unsigned IdxWidth = chl_pkg::idx_width(NumOut);
-
   `CHL_STATIC_ASSERT(num_out, NumOut >= 1, "NumOut must be at least 1")
 
-  // The chosen output, one-hot; zero if `sel_i` names none.
+  // The chosen output, one-hot. A `sel_i` that names no output shifts the one out, leaving zero.
   logic [NumOut-1:0] chosen;
 
-  for (genvar i = 0; i < NumOut; i++) begin : gen_out
-    assign chosen[i] = (sel_i == IdxWidth'(i));
-  end
+  assign chosen = NumOut'(1) << sel_i;
 
   assign valid_o = {NumOut{valid_i}} & chosen;
   assign ready_o = |(chosen & ready_i);
