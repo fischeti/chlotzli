@@ -24,6 +24,7 @@ A library of small, reusable SystemVerilog RTL cells.
 |---|---|
 | `chl_arbiter` | Grants one of `NumReq` requests, offered as a valid/ready handshake. `Policy`: `ArbRoundRobin` (default; moves on only when a grant is used) or `ArbFixed` (lowest index wins). An unused grant holds while its request does. Log-depth `chl_find_first` trees. |
 | `chl_arbiter_weighted` | Weighted round robin: like `chl_arbiter`, but a winner keeps its turn for up to `weight_i` used grants while it keeps requesting, so shares follow the weights. A weight of 0 counts as 1. Weights are read only when a grant is used. |
+| `chl_cdc_fifo` | Valid/ready FIFO of `Depth` items (a power of two) from one clock domain to another. Gray-coded pointers cross through `chl_sync` chains of `SyncStages` flops; each side's count is safe for that side. No combinational path through it. |
 | `chl_cut` | Cuts all combinational paths of a valid/ready handshake at full throughput. `Impl`: `CutElastic` (default; two-entry ring, data never moved), `CutSkid` (output register, `data_o` straight from a flop), `CutBypass` (wires). |
 | `chl_fifo` | Valid/ready FIFO of `Depth` items with a `flush_i` and an item count. No combinational path between the handshakes; full throughput from `Depth = 2`; any `Depth`, power of two or not. |
 | `chl_find_first` | Position of the first set bit, or clear bit with `Value = FindZero`, searching from the LSB or MSB (`Dir`). Log-depth tree; gives leading- and trailing-zero (or one) counts too. |
@@ -31,6 +32,7 @@ A library of small, reusable SystemVerilog RTL cells.
 | `chl_stream_demux` | Sends each item of one valid/ready stream to the output `sel_i` names; `sel_i` holds with the item. A `sel_i` that names no output leaves the item waiting. Handshakes only, combinational. |
 | `chl_stream_fork` | Forks one valid/ready stream into `NumOut`: every output takes every item once, each in its own time; the input moves on once all have. No `valid_o` depends on a `ready_i`. Handshakes only; `data_i` goes to every output directly. |
 | `chl_stream_join` | Joins `NumIn` valid/ready streams: an item goes out once every input offers one, and all inputs are taken together. Handshakes only, combinational. |
+| `chl_sync` | Brings one bit into the `clk_i` domain through `Stages` flops (at least 2, no default), reset to `ResetValue`. One bit only; cross buses as Gray code or with a handshake. |
 
 ## Use
 
