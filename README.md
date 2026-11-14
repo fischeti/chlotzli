@@ -61,12 +61,25 @@ simulation file list only.
 
 ## Development
 
-Needs [astli](https://astli.dev/), Verilator 5 and `just`.
+Needs [astli](https://astli.dev/), Verilator 5 and `just`. `just synth` also needs
+[yosys](https://yosyshq.net/yosys/) with its SystemVerilog frontend sv-elab (`read_slang`), as in
+YosysHQ's [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build); Homebrew's yosys is
+built without it. `just synth` runs `yosys` from `PATH`, or the command in `CHL_YOSYS`:
+
+```sh
+export CHL_YOSYS=~/.local/opt/oss-cad-suite/bin/yosys  # an unpacked OSS CAD Suite
+export CHL_YOSYS="yosys -m slang"                       # a yosys with the yosys-slang plugin
+```
 
 ```sh
 just lint   # format check, lint, design check
 just test   # run every testbench
+just synth  # synthesize every cell from syn/, without the checks
 ```
+
+`just synth` fails on latches, logic loops and multiply driven nets, and on concurrent assertions
+in `rtl/`, which sv-elab rejects; run-time checks belong in `checks/`. It is not part of CI; a
+pre-push hook runs it instead.
 
 For [slang-server](https://github.com/hudson-trading/slang-server), write its file list once,
 and again after adding files:
@@ -76,8 +89,9 @@ just flist
 ```
 
 Commits run the hooks in `.pre-commit-config.yaml` (formatting, lint, design check, SPDX
-headers, typos, and a [conventional commit](https://www.conventionalcommits.org/) message).
-Install them once with [prek](https://github.com/j178/prek) or pre-commit:
+headers, typos, and a [conventional commit](https://www.conventionalcommits.org/) message), and a
+push runs `just synth` when `rtl/`, `syn/`, `include/` or `astli.toml` changed. Install them once
+with [prek](https://github.com/j178/prek) or pre-commit, and again after the hook types change:
 
 ```sh
 prek install

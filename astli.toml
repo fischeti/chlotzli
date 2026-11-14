@@ -1,8 +1,8 @@
 [package]
 name = "chlotzli"
-sources = ["rtl", "include", "checks", "test"]
+sources = ["rtl", "include", "checks", "syn", "test"]
 include-dirs = ["include"]
-dev = ["test/**"]
+dev = ["test/**", "syn/**"]
 
 # Simulation checks, bound into the cells; never needed for synthesis. A dependent turns them on
 # with a feature of its own, e.g. `sim = { dependencies = ["chlotzli/checks"] }`.

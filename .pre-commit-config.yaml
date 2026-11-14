@@ -1,6 +1,6 @@
 # Checks that need no simulation, so a commit stays fast: `just test` runs the testbenches. The
-# message is checked on its own.
-default_install_hook_types: [pre-commit, commit-msg]
+# message is checked on its own, and synthesis runs before a push.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 
 # LICENSE is kept verbatim as published, trailing whitespace included.
@@ -39,6 +39,14 @@ repos:
         language: system
         pass_filenames: false
         files: (\.(sv|svh|v|vh)$|^astli\.toml$)
+      # Not in CI, which has no yosys with `read_slang`; needs one locally, see the README.
+      - id: synth
+        name: just synth
+        entry: just synth
+        language: system
+        pass_filenames: false
+        files: (^(rtl|syn|include)/|^astli\.toml$)
+        stages: [pre-push]
       - id: spdx-header
         name: SPDX license header
         entry: >-

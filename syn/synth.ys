@@ -1,0 +1,15 @@
+# Synthesizes the top that `just synth` has read in with `read_slang`. Any step that finds a
+# problem fails the run.
+
+# Every module the top needs is there; the only module nothing instantiates is the top.
+hierarchy -check -auto-top
+
+# Logic loops and multiply driven nets, checked before optimization can remove the evidence.
+proc
+flatten
+check -assert
+
+synth
+
+# No latches: every `always_comb` assigns everything it drives, on every path.
+select -assert-none t:$_DLATCH* t:$dlatch
