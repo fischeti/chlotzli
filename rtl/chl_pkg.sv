@@ -15,6 +15,79 @@ package chl_pkg;
     return idx_width(n + 1);
   endfunction
 
+  /// Taps of a maximal-length `chl_lfsr` of `width` bits, from 2 to 64, as its `Taps` mask: bit
+  /// `k - 1` is set for each term `x^k` of a primitive polynomial `x^width + ... + 1`, so bit
+  /// `width - 1` always is. Zero for any other width. The polynomials have few taps (two or four,
+  /// six for width 37), so the LFSR needs few XORs; each was checked to be primitive.
+  function automatic logic [63:0] lfsr_taps(int unsigned width);
+    case (width)
+      2: return 64'h3;
+      3: return 64'h6;
+      4: return 64'hc;
+      5: return 64'h14;
+      6: return 64'h30;
+      7: return 64'h60;
+      8: return 64'hb8;
+      9: return 64'h110;
+      10: return 64'h240;
+      11: return 64'h500;
+      12: return 64'h829;
+      13: return 64'h100d;
+      14: return 64'h2015;
+      15: return 64'h6000;
+      16: return 64'hd008;
+      17: return 64'h12000;
+      18: return 64'h20400;
+      19: return 64'h40023;
+      20: return 64'h90000;
+      21: return 64'h140000;
+      22: return 64'h300000;
+      23: return 64'h420000;
+      24: return 64'he10000;
+      25: return 64'h1200000;
+      26: return 64'h2000023;
+      27: return 64'h4000013;
+      28: return 64'h9000000;
+      29: return 64'h14000000;
+      30: return 64'h20000029;
+      31: return 64'h48000000;
+      32: return 64'h80200003;
+      33: return 64'h100080000;
+      34: return 64'h204000003;
+      35: return 64'h500000000;
+      36: return 64'h801000000;
+      37: return 64'h100000001f;
+      38: return 64'h2000000031;
+      39: return 64'h4400000000;
+      40: return 64'ha000140000;
+      41: return 64'h12000000000;
+      42: return 64'h300000c0000;
+      43: return 64'h63000000000;
+      44: return 64'hc0000030000;
+      45: return 64'h1b0000000000;
+      46: return 64'h300003000000;
+      47: return 64'h420000000000;
+      48: return 64'hc00000180000;
+      49: return 64'h1008000000000;
+      50: return 64'h3000000c00000;
+      51: return 64'h6000c00000000;
+      52: return 64'h9000000000000;
+      53: return 64'h18003000000000;
+      54: return 64'h30000000030000;
+      55: return 64'h40000040000000;
+      56: return 64'hc0000600000000;
+      57: return 64'h102000000000000;
+      58: return 64'h200004000000000;
+      59: return 64'h600003000000000;
+      60: return 64'hc00000000000000;
+      61: return 64'h1800300000000000;
+      62: return 64'h3000000000000030;
+      63: return 64'h6000000000000000;
+      64: return 64'hd800000000000000;
+      default: return '0;
+    endcase
+  endfunction
+
   /// Implementation of `chl_cut`.
   typedef enum logic [1:0] {
     /// Plain wires: no register, no latency.
