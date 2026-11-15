@@ -78,10 +78,10 @@ simulation file list only.
 
 ## Development
 
-Needs [astli](https://astli.dev/), Verilator 5 and `just`. `just synth` also needs
-[yosys](https://yosyshq.net/yosys/) with its SystemVerilog frontend sv-elab (`read_slang`), as in
-YosysHQ's [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build); Homebrew's yosys is
-built without it. `just synth` runs `yosys` from `PATH`, or the command in `CHL_YOSYS`:
+Needs [astli](https://astli.dev/) 0.6 or later, for `astli test`, Verilator 5 and `just`.
+`just synth` also needs [yosys](https://yosyshq.net/yosys/) with its SystemVerilog frontend
+sv-elab (`read_slang`), as in YosysHQ's [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build);
+Homebrew's yosys is built without it. `just synth` runs `yosys` from `PATH`, or the command in `CHL_YOSYS`:
 
 ```sh
 export CHL_YOSYS=~/.local/opt/oss-cad-suite/bin/yosys  # an unpacked OSS CAD Suite
@@ -89,10 +89,22 @@ export CHL_YOSYS="yosys -m slang"                       # a yosys with the yosys
 ```
 
 ```sh
-just lint   # format check, lint, design check
-just test   # run every testbench
-just synth  # synthesize every cell from syn/, without the checks
+just lint        # format check, lint, design check, every test's points included
+just test        # build and run every test
+just test fifo   # only the tests whose name contains `fifo`
+just test --exact 'tb_chl_fifo[Depth=8]' --nocapture -- +foo  # one point, its output, plusargs
+just synth       # synthesize every cell from syn/, without the checks
 ```
+
+Each cell has one test in `test/`, `tb_<cell>`, a module marked `(* astli_test *)` that `astli test`
+finds by itself. It sweeps the cell's parameters with `astli_sweep` on parameters declared in its
+body, and builds and runs once per point, such as `tb_chl_fifo[Depth=8]`. A test whose parameters
+change together sweeps an enum that names each configuration, as in
+`tb_chl_arbiter[Config=FixedPow2]`, and reads its values from a table with a row per member, so
+`astli test Fixed` selects by name. A test passes when it reaches
+`$finish` without an error. `astli test --list` names every point, and a failure prints the
+command that repeats it. A new test needs no entry anywhere else, and neither does a new top in
+`syn/`, which `just lint` and `just synth` find there.
 
 `just synth` fails on latches, logic loops and multiply driven nets, and on concurrent assertions
 in `rtl/`, which sv-elab rejects; run-time checks belong in `checks/`. It is not part of CI; a

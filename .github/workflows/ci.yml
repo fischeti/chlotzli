@@ -21,7 +21,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: fischeti/astli-action@v0.5.2
+      # `astli test` and `--tests` come with astli 0.6.0; this tag waits on that release.
+      - uses: fischeti/astli-action@v0.6.0
       - uses: extractions/setup-just@v4
       # Prebuilt binary; keep the version in step with the one used locally.
       - uses: veryl-lang/setup-verilator@v2.1.0

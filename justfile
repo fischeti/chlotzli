@@ -51,7 +51,7 @@ synth:
     if [ "$rc" -eq 0 ]; then echo "=== synthesis: PASS ==="; else echo "=== synthesis: FAIL ==="; fi
     exit $rc
 
-# Write the file list for slang-server: every source, so cells no testbench reaches resolve too.
+# Write the file list for slang-server: every source, so cells no test reaches resolve too.
 flist:
     astli files -q > .slang/chlotzli.f
 

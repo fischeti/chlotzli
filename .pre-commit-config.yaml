@@ -1,4 +1,4 @@
-# Checks that need no simulation, so a commit stays fast: `just test` runs the testbenches. The
+# Checks that need no simulation, so a commit stays fast: `just test` runs the tests. The
 # message is checked on its own, and synthesis runs before a push.
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
