@@ -31,7 +31,11 @@ module chl_onehot_to_bin #(
     return mask;
   endfunction
 
+  // A parameter, so that the mask is worked out once, at elaboration; a call in the `assign` would
+  // run again whenever `in_i` changes in some simulators.
   for (genvar j = 0; j < IdxWidth; j++) begin : gen_bit
-    assign idx_o[j] = |(in_i & positions_with_bit(j));
+    localparam logic [Width-1:0] Positions = positions_with_bit(j);
+
+    assign idx_o[j] = |(in_i & Positions);
   end
 endmodule
