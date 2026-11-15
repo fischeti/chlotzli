@@ -91,6 +91,8 @@ module tb_chl_sram_1rw;
     .Latency  (Latency)
   ) i_dut (
     .clk_i       (clk),
+    .cfg_i       (chl_tech_pkg::SramCfgDefault),
+    .status_o    (),
     .rst_ni      (rst_n),
     .req_i       (req),
     .we_i        (we),

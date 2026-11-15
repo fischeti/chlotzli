@@ -16,6 +16,9 @@
 // With `Latency` 2 or more, the first extra register follows the SRAM and the others the decoder;
 // see `chl_sram_read`. The contents, as the SRAM's, are undefined until written and keep their
 // values through a reset; `rst_ni` resets only `rvalid_o`.
+//
+// `cfg_i` and `status_o` carry the technology's SRAM settings and status, of the types in
+// `chl_tech_pkg`, to and from the SRAM as they are.
 
 `include "chlotzli/assertions.svh"
 
@@ -31,6 +34,11 @@ module chl_sram_1rw #(
 ) (
   input  logic clk_i,
   input  logic rst_ni,
+  /// The technology's SRAM settings, passed on to the SRAM; `chl_tech_pkg::SramCfgDefault` where
+  /// none are chosen.
+  input  chl_tech_pkg::sram_cfg_t    cfg_i,
+  /// The technology's SRAM status, from the SRAM.
+  output chl_tech_pkg::sram_status_t status_o,
   /// Access in this cycle.
   input  logic req_i,
   /// Write if high, read if low.
@@ -75,13 +83,15 @@ module chl_sram_1rw #(
     .DataWidth(CodeWidth),
     .ByteWidth(GranWidth)
   ) i_sram (
-    .clk_i  (clk_i),
-    .req_i  (req_i),
-    .we_i   (we_i),
-    .addr_i (addr_i),
-    .wdata_i(wcode),
-    .be_i   (be_i),
-    .rdata_o(rcode)
+    .clk_i   (clk_i),
+    .cfg_i   (cfg_i),
+    .status_o(status_o),
+    .req_i   (req_i),
+    .we_i    (we_i),
+    .addr_i  (addr_i),
+    .wdata_i (wcode),
+    .be_i    (be_i),
+    .rdata_o (rcode)
   );
 
   chl_sram_read #(

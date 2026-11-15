@@ -62,13 +62,15 @@ module tb_chl_tech_sram_1rw;
     .DataWidth(DataWidth),
     .ByteWidth(ByteWidth)
   ) i_dut (
-    .clk_i  (clk),
-    .req_i  (req),
-    .we_i   (we),
-    .addr_i (addr),
-    .wdata_i(wdata),
-    .be_i   (be),
-    .rdata_o(rdata)
+    .clk_i   (clk),
+    .cfg_i   (chl_tech_pkg::SramCfgDefault),
+    .status_o(),
+    .req_i   (req),
+    .we_i    (we),
+    .addr_i  (addr),
+    .wdata_i (wdata),
+    .be_i    (be),
+    .rdata_o (rdata)
   );
 
   function automatic data_t random_data();

@@ -18,12 +18,14 @@ module syn_chl_tech_sram_1rw (
     .DataWidth(32),
     .ByteWidth(8)
   ) i_sram (
-    .clk_i  (clk_i),
-    .req_i  (req_i),
-    .we_i   (we_i),
-    .addr_i (addr_i),
-    .wdata_i(wdata_i),
-    .be_i   (be_i),
-    .rdata_o(rdata_o)
+    .clk_i   (clk_i),
+    .cfg_i   (chl_tech_pkg::SramCfgDefault),
+    .status_o(),
+    .req_i   (req_i),
+    .we_i    (we_i),
+    .addr_i  (addr_i),
+    .wdata_i (wdata_i),
+    .be_i    (be_i),
+    .rdata_o (rdata_o)
   );
 endmodule

@@ -24,6 +24,8 @@ module syn_chl_sram_1r1w (
     .Latency  (3)
   ) i_sram (
     .clk_i       (clk_i),
+    .cfg_i       (chl_tech_pkg::SramCfgDefault),
+    .status_o    (),
     .rst_ni      (rst_ni),
     .rd_req_i    (rd_req_i),
     .rd_addr_i   (rd_addr_i),

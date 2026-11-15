@@ -79,8 +79,14 @@ cannot build.
 | `chl_tech_sram_1r1w` | Two-port SRAM of `NumWords` words of `DataWidth` bits: a read port and a write port with byte enables of `ByteWidth` bits, on one clock. A read and a write of the same address in one cycle are not allowed, which the checks flag. Otherwise as `chl_tech_sram_1rw`. |
 | `chl_tech_sram_1rw` | Single-port SRAM of `NumWords` words of `DataWidth` bits: one port that reads or writes, with byte enables of `ByteWidth` bits. Read data comes the cycle after the read and holds until the next read. No reset; contents start undefined. |
 
-To replace them, the root package of a design defines modules of the same names and ports, each in
-a file of its own, and names them in an override. Behind a feature, the override holds only while
+The SRAMs also take `cfg_i` and give `status_o`, of the types `sram_cfg_t` and `sram_status_t` in
+`chl_tech_pkg`: a technology's own settings and status, such as margins, sleep modes or repair
+results. A technology defines them by replacing `chl_tech_pkg` along with its cells; the
+behaviour's types hold one placeholder bit. Tie `cfg_i` to `chl_tech_pkg::SramCfgDefault` where
+nothing is chosen. `chl_sram_1rw` and `chl_sram_1r1w` pass both through.
+
+To replace them, the root package of a design defines modules, and `chl_tech_pkg`, of the same
+names and ports, each in a file of its own, and names them in an override. Behind a feature, the override holds only while
 the feature is on, so simulation can keep the behaviour:
 
 ```toml

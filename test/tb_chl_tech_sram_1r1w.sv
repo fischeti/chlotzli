@@ -66,6 +66,8 @@ module tb_chl_tech_sram_1r1w;
     .ByteWidth(ByteWidth)
   ) i_dut (
     .clk_i    (clk),
+    .cfg_i    (chl_tech_pkg::SramCfgDefault),
+    .status_o (),
     .rd_req_i (rd_req),
     .rd_addr_i(rd_addr),
     .rdata_o  (rdata),

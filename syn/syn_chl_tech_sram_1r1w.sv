@@ -21,6 +21,8 @@ module syn_chl_tech_sram_1r1w (
     .ByteWidth(8)
   ) i_sram (
     .clk_i    (clk_i),
+    .cfg_i    (chl_tech_pkg::SramCfgDefault),
+    .status_o (),
     .rd_req_i (rd_req_i),
     .rd_addr_i(rd_addr_i),
     .rdata_o  (rdata_o),

@@ -16,6 +16,11 @@
 // address of `NumWords` or more, which the checks flag. No reset: the contents and `rdata_o` keep
 // their values through one.
 //
+// `cfg_i` and `status_o` carry the technology's own settings and status, of the types in
+// `chl_tech_pkg`; a replacement built from several macros gives each the same settings and
+// combines their status. When `cfg_i` may change is the technology's to say. The behaviour ignores
+// `cfg_i` and keeps `status_o` low.
+//
 // A technology cell: this is its behaviour, which a technology replaces with its own SRAM through
 // an astli override. A replacement keeps the parameters, the ports and the behaviour, building
 // the size asked for from its macros, and stops elaboration on a size it cannot build.
@@ -29,7 +34,13 @@ module chl_tech_sram_1r1w #(
   /// Bits per write enable; `DataWidth` for whole words only. Must divide `DataWidth`.
   parameter int unsigned ByteWidth = DataWidth
 ) (
-  input  logic clk_i,
+  input logic clk_i,
+  /// The technology's settings, as `chl_tech_pkg` defines them; `SramCfgDefault` where none
+  /// are chosen.
+  // The behaviour ignores the settings.
+  (* astli_allow = "unused-signal" *) input chl_tech_pkg::sram_cfg_t cfg_i,
+  /// The technology's status, as `chl_tech_pkg` defines it.
+  output chl_tech_pkg::sram_status_t status_o,
   /// Read at the next rising edge of `clk_i`.
   input  logic rd_req_i,
   input  logic [chl_pkg::idx_width(NumWords)-1:0] rd_addr_i,
@@ -52,8 +63,9 @@ module chl_tech_sram_1r1w #(
   logic [DataWidth-1:0] mem_q[NumWords];
   logic [DataWidth-1:0] rdata_q, rdata_d;
 
-  assign rdata_d = mem_q[rd_addr_i];
-  assign rdata_o = rdata_q;
+  assign rdata_d  = mem_q[rd_addr_i];
+  assign rdata_o  = rdata_q;
+  assign status_o = '0;
 
   // One process for the whole array, so that simulators and synthesis see a memory rather than
   // a flop per word.
