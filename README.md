@@ -59,11 +59,13 @@ A library of small, reusable SystemVerilog RTL cells.
 
 ## Technology cells
 
-Clock paths go through the cells in `tech/`, `chl_tech_<name>`, which a technology replaces with
-its own. Built from ordinary logic, a clock gate or multiplexer could glitch, and synthesis would
-restructure it where clock-tree tools no longer find it. Each cell is one file with fixed ports and
-no parameters, and holds the behaviour a replacement must keep; simulation and `just synth` use it
-as it is.
+The cells in `tech/`, `chl_tech_<name>`, are the ones a technology replaces with its own: clock
+cells and SRAMs. Built from ordinary logic, a clock gate or multiplexer could glitch, and synthesis
+would restructure it where clock-tree tools no longer find it; an SRAM built from flops costs many
+times the area of a macro. Each cell is one file that holds the behaviour a replacement must keep,
+and simulation and `just synth` use it as it is. A replacement keeps the ports and parameters too:
+an SRAM builds the size asked for from its technology's macros, and stops elaboration on one it
+cannot build.
 
 | Cell | Description |
 |---|---|
@@ -71,6 +73,8 @@ as it is.
 | `chl_tech_clk_gate` | Clock gate: `clk_o` is `clk_i` while `en_i` or `test_en_i` is high, low otherwise. The enable is latched while `clk_i` is low, so only whole high phases pass. `test_en_i` is for scan test. |
 | `chl_tech_clk_inv` | `clk_o` is `clk_i` inverted. |
 | `chl_tech_clk_mux2` | `clk_o` is `clk1_i` while `sel_i` is high and `clk0_i` while it is low. Switches at once, so not glitch-free between running clocks. |
+| `chl_tech_sram_1r1w` | Two-port SRAM of `NumWords` words of `DataWidth` bits: a read port and a write port with byte enables of `ByteWidth` bits, on one clock. A read and a write of the same address in one cycle are not allowed, which the checks flag. Otherwise as `chl_tech_sram_1rw`. |
+| `chl_tech_sram_1rw` | Single-port SRAM of `NumWords` words of `DataWidth` bits: one port that reads or writes, with byte enables of `ByteWidth` bits. Read data comes the cycle after the read and holds until the next read. No reset; contents start undefined. |
 
 To replace them, the root package of a design defines modules of the same names and ports, each in
 a file of its own, and names them in an override. Behind a feature, the override holds only while
