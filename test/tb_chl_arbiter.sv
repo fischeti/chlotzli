@@ -5,8 +5,8 @@
 // match the model exactly. First the requesters follow valid/ready rules: each holds its request
 // until it is granted and the grant is used. There, round robin must also serve every waiting
 // request within `NumReq - 1` grants to others. Then the requests toggle at random, to drop held
-// grants. Passes after both phases. The sizes
-// cover a single request, non-powers of two, and powers of two.
+// grants. Passes after both phases. The sizes cover a single request, non-powers of two, and
+// powers of two.
 
 (* astli_test *)
 module tb_chl_arbiter;

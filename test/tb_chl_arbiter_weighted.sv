@@ -5,8 +5,8 @@
 // `gnt_o` must match the model exactly. Weights are random and include 0. First the requesters
 // follow valid/ready rules and the weights stay fixed: each request holds until served, and must
 // be served within the sum of the other weights in grants to others. Then the requests toggle at
-// random and the weights change now and then. Passes after both phases. `WeightWidth = 1` allows only
-// weights 0 and 1, so that configuration is plain round robin.
+// random and the weights change now and then. Passes after both phases. `WeightWidth = 1` allows
+// only weights 0 and 1, so that configuration is plain round robin.
 
 (* astli_test *)
 module tb_chl_arbiter_weighted;

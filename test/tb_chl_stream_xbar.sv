@@ -7,8 +7,8 @@
 // to this output, and `data_o` is that item; a stalled output holds. Per input, `ready_o` is high
 // exactly when an output takes its item. Every item must come out once, in order per input. An
 // input that has sent its `NumItems` items then offers a `sel_i` that names no output, if there is
-// one, which no output may take. Passes once every item came out,
-// and fails if that takes more than `MaxCycles` cycles.
+// one, which no output may take. Passes once every item came out, and fails if that takes more
+// than `MaxCycles` cycles.
 
 (* astli_test *)
 module tb_chl_stream_xbar;
