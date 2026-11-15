@@ -1,5 +1,5 @@
-# Testbenches run by `just test`.
-tbs := "tb_chl_arbiter tb_chl_arbiter_weighted tb_chl_cdc_fifo tb_chl_cdc_handshake tb_chl_counter tb_chl_credit tb_chl_credit_counter tb_chl_credit_delay tb_chl_cut tb_chl_ecc tb_chl_fifo tb_chl_find_first tb_chl_lfsr tb_chl_onehot_to_bin tb_chl_popcount tb_chl_rst_sync tb_chl_stream_arbiter tb_chl_stream_arbiter_equiv tb_chl_stream_demux tb_chl_stream_downsize tb_chl_stream_fork tb_chl_stream_join tb_chl_stream_mux tb_chl_stream_upsize tb_chl_stream_xbar tb_chl_sync"
+# Testbenches `just test` runs with `just sim`, besides those `astli test` finds.
+tbs := "tb_chl_arbiter tb_chl_arbiter_weighted tb_chl_cdc_fifo tb_chl_cdc_handshake tb_chl_credit tb_chl_credit_delay tb_chl_stream_arbiter tb_chl_stream_arbiter_equiv tb_chl_stream_xbar"
 
 # Tops synthesized by `just synth`, from `syn/`.
 syn_tops := "syn_chl_arbiter_fixed syn_chl_arbiter_rr syn_chl_arbiter_weighted syn_chl_cdc_fifo syn_chl_cdc_handshake syn_chl_counter syn_chl_credit_counter syn_chl_credit_delay syn_chl_credit_rx syn_chl_credit_tx syn_chl_cut_bypass syn_chl_cut_elastic syn_chl_cut_skid syn_chl_ecc_dec syn_chl_ecc_enc syn_chl_fifo syn_chl_find_first syn_chl_lfsr syn_chl_onehot_to_bin syn_chl_popcount syn_chl_rst_sync syn_chl_stream_arbiter_mux syn_chl_stream_arbiter_tree syn_chl_stream_demux syn_chl_stream_downsize syn_chl_stream_fork syn_chl_stream_join syn_chl_stream_mux syn_chl_stream_upsize syn_chl_stream_xbar syn_chl_sync"
@@ -29,11 +29,12 @@ lint:
 sim top *args:
     astli run --top {{top}} -- +verilator+quiet {{args}}
 
-# Run all testbenches.
+# Run all tests.
 test:
     #!/usr/bin/env bash
     set -uo pipefail
-    rc=0
+    astli test
+    rc=$?
     for tb in {{tbs}}; do
       just sim "$tb" || rc=1
     done
