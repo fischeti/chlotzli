@@ -21,8 +21,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      # `astli test` and `--tests` come with astli 0.6.0; this tag waits on that release.
+      # `astli test` and `--tests` come with astli 0.6.0. The build cache skips each test
+      # point nothing it reads changed in and recompiles the rest through ccache; pushes
+      # save it, pull requests only restore it.
       - uses: fischeti/astli-action@v0.6.0
+        with:
+          build-cache: true
       - uses: extractions/setup-just@v4
       # Prebuilt binary; keep the version in step with the one used locally.
       - uses: veryl-lang/setup-verilator@v2.1.0
