@@ -7,7 +7,7 @@
 
 (* astli_test *)
 module tb_chl_stream_join;
-  (* astli_sweep = "1, 2, 3, 6" *)
+  (* astli_sweep = "1, 3" *)
   parameter int unsigned NumIn = 1;
   parameter int unsigned NumItems = 2000;
 

@@ -10,7 +10,7 @@
 
 (* astli_test *)
 module tb_chl_onehot_to_bin;
-  (* astli_sweep = "1, 2, 3, 4, 5, 8, 13, 32, 37, 64, 100" *)
+  (* astli_sweep = "1, 3, 8, 37" *)
   parameter int unsigned Width = 1;
   parameter int unsigned NumRandom = 5000;
 

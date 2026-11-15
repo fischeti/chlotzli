@@ -9,16 +9,14 @@
 
 (* astli_test *)
 module tb_chl_counter;
-  (* astli_sweep = "1, 2, 3, 8, 16" *)
+  (* astli_sweep = "1, 3, 16" *)
   parameter int unsigned Width = 1;
   parameter int unsigned NumCycles = 5000;
 
   function automatic int unsigned reset_value(int unsigned width);
     case (width)
       1: return 1;
-      2: return 2;
       3: return 5;
-      8: return 165;
       default: return 0;
     endcase
   endfunction

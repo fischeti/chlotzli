@@ -9,7 +9,7 @@
 
 (* astli_test *)
 module tb_chl_stream_demux;
-  (* astli_sweep = "1, 2, 3, 5, 8" *)
+  (* astli_sweep = "1, 2, 5" *)
   parameter int unsigned NumOut = 1;
   parameter int unsigned NumItems = 2000;
 

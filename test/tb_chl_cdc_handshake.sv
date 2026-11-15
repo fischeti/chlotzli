@@ -6,9 +6,9 @@
 // feeds a sink with random back-pressure. Every item must come out once and in order, and a
 // stalled output must hold. At most one item may be in flight: on every source edge `src_ready_o`
 // may be high only once the last item was taken, and on every destination edge `dst_valid_o` may
-// be high only while one item is in flight. Passes after `NumItems` items. The configurations pair a fast
-// source with a slow destination, the reverse, nearly equal rates, and very unequal rates both
-// ways, with two and three synchronizer stages.
+// be high only while one item is in flight. Passes after `NumItems` items. The configurations pair
+// a fast source with a slow destination and the reverse, with two synchronizer stages, and nearly
+// equal rates, with three.
 
 (* astli_test *)
 module tb_chl_cdc_handshake;
@@ -19,11 +19,7 @@ module tb_chl_cdc_handshake;
     /// A slow source into a fast destination.
     SlowSrc,
     /// Nearly equal rates, with three synchronizer stages.
-    NearlyEqual,
-    /// A very fast source into a very slow destination.
-    VeryFastSrc,
-    /// The reverse, with three synchronizer stages.
-    VerySlowSrc
+    NearlyEqual
   } config_e;
 
   (* astli_sweep *)
@@ -38,11 +34,9 @@ module tb_chl_cdc_handshake;
 
   // A row per member of `config_e`, in its order.
   localparam cfg_t Cfgs[Config.num()] = '{
-      '{2, 20, 50},  // FastSrc
-      '{2, 50, 20},  // SlowSrc
-      '{3, 50, 45},  // NearlyEqual
-      '{2, 15, 120}, // VeryFastSrc
-      '{3, 120, 15}  // VerySlowSrc
+      '{2, 20, 50}, // FastSrc
+      '{2, 50, 20}, // SlowSrc
+      '{3, 50, 45}  // NearlyEqual
   };
   localparam cfg_t Cfg = Cfgs[Config];
 

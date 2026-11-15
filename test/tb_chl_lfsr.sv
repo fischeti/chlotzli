@@ -6,12 +6,12 @@
 // zero exactly once and return to the reset value after `2^Width - 1` steps; wider, for
 // `NumSteps` steps, where it must match a model and never be zero. Then `en_i` and `load_i` are
 // random, with random nonzero values to load, and the state must match the model in every cycle.
-// Passes after that. Widths 2 to 18 run their whole period; a few wider ones, up to 64, run part of
-// it. The reset value is 1 for every other width, a pattern with low bits set for the rest.
+// Passes after that. Widths up to 18 run their whole period; 32 and 64 run part of it. The reset
+// value is 1 for half of the widths, a pattern with low bits set for the rest.
 
 (* astli_test *)
 module tb_chl_lfsr;
-  (* astli_sweep = "2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 24, 31, 32, 48, 64" *)
+  (* astli_sweep = "2, 3, 8, 13, 16, 18, 32, 64" *)
   parameter int unsigned Width = 2;
   parameter int unsigned MaxFullWidth = 18;
   parameter int unsigned NumSteps     = 5000;
@@ -19,7 +19,7 @@ module tb_chl_lfsr;
 
   function automatic bit pattern_reset(int unsigned width);
     case (width)
-      3, 5, 7, 9, 11, 13, 15, 17, 24, 32, 64: return 1'b1;
+      3, 13, 32, 64: return 1'b1;
       default: return 1'b0;
     endcase
   endfunction

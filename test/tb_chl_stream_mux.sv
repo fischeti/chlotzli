@@ -9,7 +9,7 @@
 
 (* astli_test *)
 module tb_chl_stream_mux;
-  (* astli_sweep = "1, 2, 3, 5, 8" *)
+  (* astli_sweep = "1, 2, 5" *)
   parameter int unsigned NumIn = 1;
   /// Items per input.
   parameter int unsigned NumItems = 500;

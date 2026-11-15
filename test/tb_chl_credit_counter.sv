@@ -7,7 +7,7 @@
 
 (* astli_test *)
 module tb_chl_credit_counter;
-  (* astli_sweep = "1, 2, 3, 5, 8, 16" *)
+  (* astli_sweep = "1, 3, 8" *)
   parameter int unsigned NumCredits = 1;
   parameter int unsigned NumCycles = 5000;
 

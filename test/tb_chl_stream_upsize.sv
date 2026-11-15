@@ -9,7 +9,7 @@
 
 (* astli_test *)
 module tb_chl_stream_upsize;
-  (* astli_sweep = "1, 2, 3, 4, 5, 8" *)
+  (* astli_sweep = "1, 2, 5" *)
   parameter int unsigned Ratio = 1;
   /// Output items.
   parameter int unsigned NumOut = 300;

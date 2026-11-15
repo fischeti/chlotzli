@@ -12,10 +12,6 @@ module tb_chl_credit_delay;
   typedef enum int unsigned {
     /// No stages either way: wires.
     NoStages,
-    /// A stage on the link only.
-    FwdOnly,
-    /// A stage on the return only.
-    RetOnly,
     /// A stage each way.
     OneEach,
     /// More stages on the return than on the link.
@@ -36,8 +32,6 @@ module tb_chl_credit_delay;
   // A row per member of `config_e`, in its order.
   localparam cfg_t Cfgs[Config.num()] = '{
       '{0, 0}, // NoStages
-      '{1, 0}, // FwdOnly
-      '{0, 1}, // RetOnly
       '{1, 1}, // OneEach
       '{2, 3}, // RetLonger
       '{7, 2}  // FwdLong

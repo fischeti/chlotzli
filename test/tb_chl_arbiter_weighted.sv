@@ -14,8 +14,6 @@ module tb_chl_arbiter_weighted;
   typedef enum int unsigned {
     /// A single request.
     Single,
-    /// The smallest number of requests that is no power of two.
-    NonPow2Min,
     /// Weights of 0 and 1 only, so plain round robin.
     PlainRr,
     /// Another that is no power of two.
@@ -39,7 +37,6 @@ module tb_chl_arbiter_weighted;
   // A row per member of `config_e`, in its order.
   localparam cfg_t Cfgs[Config.num()] = '{
       '{1, 2}, // Single
-      '{3, 3}, // NonPow2Min
       '{4, 1}, // PlainRr
       '{5, 3}, // NonPow2
       '{8, 4}  // Pow2

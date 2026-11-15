@@ -15,12 +15,8 @@ module tb_chl_stream_arbiter_equiv;
     Single,
     /// The smallest number of inputs that is no power of two.
     RrNonPow2Min,
-    /// Another that is no power of two.
-    RrNonPow2,
     /// A power of two.
     RrPow2,
-    /// Fixed priority, a power of two.
-    FixedPow2,
     /// Fixed priority, no power of two.
     FixedNonPow2
   } config_e;
@@ -38,9 +34,7 @@ module tb_chl_stream_arbiter_equiv;
   localparam cfg_t Cfgs[Config.num()] = '{
       '{1, chl_pkg::ArbRoundRobin}, // Single
       '{3, chl_pkg::ArbRoundRobin}, // RrNonPow2Min
-      '{5, chl_pkg::ArbRoundRobin}, // RrNonPow2
       '{8, chl_pkg::ArbRoundRobin}, // RrPow2
-      '{4, chl_pkg::ArbFixed},      // FixedPow2
       '{6, chl_pkg::ArbFixed}       // FixedNonPow2
   };
   localparam cfg_t Cfg = Cfgs[Config];

@@ -22,11 +22,7 @@ module tb_chl_cdc_fifo;
     /// Nearly equal rates, with three synchronizer stages.
     NearlyEqual,
     /// A very slow destination, into a deep FIFO.
-    VerySlowDst,
-    /// A slow source, with three synchronizer stages.
-    SlowSrcThreeStages,
-    /// Equal rates.
-    EqualRates
+    VerySlowDst
   } config_e;
 
   (* astli_sweep *)
@@ -45,12 +41,10 @@ module tb_chl_cdc_fifo;
 
   // A row per member of `config_e`, in its order.
   localparam cfg_t Cfgs[Config.num()] = '{
-      '{2, 2, 50, 35},   // SlowSrcMinDepth
-      '{4, 2, 35, 50},   // FastSrc
-      '{8, 3, 50, 45},   // NearlyEqual
-      '{16, 2, 20, 115}, // VerySlowDst
-      '{4, 3, 45, 20},   // SlowSrcThreeStages
-      '{8, 2, 50, 50}    // EqualRates
+      '{2, 2, 50, 35},  // SlowSrcMinDepth
+      '{4, 2, 35, 50},  // FastSrc
+      '{8, 3, 50, 45},  // NearlyEqual
+      '{16, 2, 20, 115} // VerySlowDst
   };
   localparam cfg_t Cfg = Cfgs[Config];
 

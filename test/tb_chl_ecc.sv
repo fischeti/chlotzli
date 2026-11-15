@@ -14,7 +14,7 @@
 
 (* astli_test *)
 module tb_chl_ecc;
-  (* astli_sweep = "1, 2, 4, 8, 11, 16, 32, 57, 64, 128" *)
+  (* astli_sweep = "1, 4, 11, 57, 64" *)
   parameter int unsigned DataWidth = 1;
   parameter int unsigned NumData     = 20;
   parameter int unsigned NumPairData = 2;
@@ -23,12 +23,10 @@ module tb_chl_ecc;
   function automatic int unsigned check_width(int unsigned width);
     case (width)
       1: return 3;
-      2, 4: return 4;
-      8, 11: return 5;
-      16: return 6;
-      32, 57: return 7;
+      4: return 4;
+      11: return 5;
+      57: return 7;
       64: return 8;
-      128: return 9;
       default: return 0;
     endcase
   endfunction

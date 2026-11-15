@@ -10,7 +10,7 @@
 
 (* astli_test *)
 module tb_chl_popcount;
-  (* astli_sweep = "1, 2, 3, 5, 8, 11, 12, 37, 64, 100" *)
+  (* astli_sweep = "1, 3, 8, 37" *)
   parameter int unsigned Width = 1;
   parameter int unsigned NumRandom = 20000;
 

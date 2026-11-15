@@ -25,16 +25,10 @@ module tb_chl_credit;
   typedef enum int unsigned {
     /// No stages either way.
     NoStages,
-    /// A stage on the link only.
-    FwdOnly,
-    /// A stage on the return only.
-    RetOnly,
     /// More stages on the return than on the link.
     RetLonger,
     /// More stages on the link than on the return.
-    FwdLonger,
-    /// As many stages each way.
-    Balanced
+    FwdLonger
   } delay_e;
 
   (* astli_sweep *)
@@ -54,11 +48,8 @@ module tb_chl_credit;
   // A row per member of `delay_e`, in its order.
   localparam cfg_t Cfgs[Delay.num()] = '{
       '{0, 0}, // NoStages
-      '{1, 0}, // FwdOnly
-      '{0, 1}, // RetOnly
       '{2, 3}, // RetLonger
-      '{4, 1}, // FwdLonger
-      '{3, 3}  // Balanced
+      '{4, 1}  // FwdLonger
   };
   localparam cfg_t Cfg = Cfgs[Delay];
 

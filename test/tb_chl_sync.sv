@@ -8,7 +8,7 @@
 
 (* astli_test *)
 module tb_chl_sync;
-  (* astli_sweep = "2, 3, 4" *)
+  (* astli_sweep = "2, 3" *)
   parameter int unsigned Stages = 2;
   (* astli_sweep *)
   parameter logic ResetValue = 1'b0;

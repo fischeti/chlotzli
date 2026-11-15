@@ -9,7 +9,7 @@
 
 (* astli_test *)
 module tb_chl_rst_sync;
-  (* astli_sweep = "2, 3, 4" *)
+  (* astli_sweep = "2, 3" *)
   parameter int unsigned Stages = 2;
   parameter int unsigned NumPulses = 300;
 

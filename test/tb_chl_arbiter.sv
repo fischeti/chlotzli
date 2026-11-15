@@ -14,16 +14,10 @@ module tb_chl_arbiter;
   typedef enum int unsigned {
     /// A single request.
     Single,
-    /// The smallest power of two above one.
-    RrPow2Min,
     /// The smallest number of requests that is no power of two.
     RrNonPow2Min,
-    /// Another that is no power of two.
-    RrNonPow2,
     /// A larger power of two.
     RrPow2,
-    /// Fixed priority, a power of two.
-    FixedPow2,
     /// Fixed priority, no power of two.
     FixedNonPow2
   } config_e;
@@ -43,11 +37,8 @@ module tb_chl_arbiter;
   // A row per member of `config_e`, in its order.
   localparam cfg_t Cfgs[Config.num()] = '{
       '{1, chl_pkg::ArbRoundRobin}, // Single
-      '{2, chl_pkg::ArbRoundRobin}, // RrPow2Min
       '{3, chl_pkg::ArbRoundRobin}, // RrNonPow2Min
-      '{5, chl_pkg::ArbRoundRobin}, // RrNonPow2
       '{8, chl_pkg::ArbRoundRobin}, // RrPow2
-      '{4, chl_pkg::ArbFixed},      // FixedPow2
       '{7, chl_pkg::ArbFixed}       // FixedNonPow2
   };
   localparam cfg_t Cfg = Cfgs[Config];

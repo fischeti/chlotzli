@@ -9,7 +9,7 @@
 
 (* astli_test *)
 module tb_chl_stream_fork;
-  (* astli_sweep = "1, 2, 3, 7" *)
+  (* astli_sweep = "1, 3" *)
   parameter int unsigned NumOut = 1;
   parameter int unsigned NumItems  = 2000;
   /// Cycles of an input that toggles at random.

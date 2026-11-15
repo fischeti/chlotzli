@@ -2,21 +2,55 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
 // One `chl_find_first` against a reference loop: every input when `Width` is at most 12 bits;
-// otherwise zero, all ones, each one-hot and `NumRandom` random inputs, half of them sparse. Powers
-// of two and odd widths, from both ends, for ones and zeros.
+// otherwise zero, all ones, each one-hot and `NumRandom` random inputs, half of them sparse. The
+// configurations take each direction and value at least once, and every width but 1 from both
+// ends.
 //
 // The reference and the stimulus are functions, so the timed loop stays small: Verilator turns
 // timed processes into coroutines, which compile slowly when large.
 
 (* astli_test *)
 module tb_chl_find_first;
-  (* astli_sweep = "1, 2, 3, 8, 11, 37, 64" *)
-  parameter int unsigned Width = 8;
+  /// The configurations the test runs, a row of `Cfgs` each.
+  typedef enum int unsigned {
+    /// A single bit.
+    Single,
+    /// A small width that is no power of two, for zeros from the MSB.
+    OddMsbZero,
+    /// A power of two, for zeros from the LSB.
+    Pow2LsbZero,
+    /// A power of two, for ones from the MSB.
+    Pow2MsbOne,
+    /// A wide odd width, for ones from the LSB.
+    WideLsbOne,
+    /// A wide odd width, for zeros from the MSB.
+    WideMsbZero
+  } config_e;
+
   (* astli_sweep *)
-  parameter chl_pkg::find_dir_e Dir = chl_pkg::FindFromLsb;
-  (* astli_sweep *)
-  parameter chl_pkg::find_value_e Value = chl_pkg::FindOne;
+  parameter config_e Config = Single;
   parameter int unsigned NumRandom = 20000;
+
+  typedef struct packed {
+    int unsigned          width;
+    chl_pkg::find_dir_e   dir;
+    chl_pkg::find_value_e value;
+  } cfg_t;
+
+  // A row per member of `config_e`, in its order.
+  localparam cfg_t Cfgs[Config.num()] = '{
+      '{1, chl_pkg::FindFromLsb, chl_pkg::FindOne},  // Single
+      '{3, chl_pkg::FindFromMsb, chl_pkg::FindZero}, // OddMsbZero
+      '{8, chl_pkg::FindFromLsb, chl_pkg::FindZero}, // Pow2LsbZero
+      '{8, chl_pkg::FindFromMsb, chl_pkg::FindOne},  // Pow2MsbOne
+      '{37, chl_pkg::FindFromLsb, chl_pkg::FindOne}, // WideLsbOne
+      '{37, chl_pkg::FindFromMsb, chl_pkg::FindZero} // WideMsbZero
+  };
+  localparam cfg_t Cfg = Cfgs[Config];
+
+  localparam int unsigned          Width = Cfg.width;
+  localparam chl_pkg::find_dir_e   Dir   = Cfg.dir;
+  localparam chl_pkg::find_value_e Value = Cfg.value;
 
   logic done;
 

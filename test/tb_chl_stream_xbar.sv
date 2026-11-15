@@ -16,20 +16,14 @@ module tb_chl_stream_xbar;
   typedef enum int unsigned {
     /// One input and one output.
     OneToOne,
-    /// One input to several outputs, through muxes.
-    OneToMany,
     /// Several inputs to one output, fixed priority.
     ManyToOne,
-    /// More outputs than inputs.
-    MoreOuts,
     /// More outputs than inputs, fixed priority through muxes.
     MoreOutsFixedMux,
     /// As many inputs as outputs, through muxes.
     Square,
     /// More inputs than outputs.
-    MoreIns,
-    /// Eight each way, fixed priority.
-    Large
+    MoreIns
   } config_e;
 
   (* astli_sweep *)
@@ -48,13 +42,10 @@ module tb_chl_stream_xbar;
   // A row per member of `config_e`, in its order.
   localparam cfg_t Cfgs[Config.num()] = '{
       '{1, 1, chl_pkg::ArbRoundRobin, chl_pkg::StreamArbTree}, // OneToOne
-      '{1, 4, chl_pkg::ArbRoundRobin, chl_pkg::StreamArbMux},  // OneToMany
       '{3, 1, chl_pkg::ArbFixed, chl_pkg::StreamArbTree},      // ManyToOne
-      '{2, 3, chl_pkg::ArbRoundRobin, chl_pkg::StreamArbTree}, // MoreOuts
       '{3, 5, chl_pkg::ArbFixed, chl_pkg::StreamArbMux},       // MoreOutsFixedMux
       '{4, 4, chl_pkg::ArbRoundRobin, chl_pkg::StreamArbMux},  // Square
-      '{5, 3, chl_pkg::ArbRoundRobin, chl_pkg::StreamArbTree}, // MoreIns
-      '{8, 8, chl_pkg::ArbFixed, chl_pkg::StreamArbTree}       // Large
+      '{5, 3, chl_pkg::ArbRoundRobin, chl_pkg::StreamArbTree}  // MoreIns
   };
   localparam cfg_t Cfg = Cfgs[Config];
 

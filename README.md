@@ -100,7 +100,7 @@ Each cell has one test in `test/`, `tb_<cell>`, a module marked `(* astli_test *
 finds by itself. It sweeps the cell's parameters with `astli_sweep` on parameters declared in its
 body, and builds and runs once per point, such as `tb_chl_fifo[Depth=8]`. A test whose parameters
 change together sweeps an enum that names each configuration, as in
-`tb_chl_arbiter[Config=FixedPow2]`, and reads its values from a table with a row per member, so
+`tb_chl_arbiter[Config=FixedNonPow2]`, and reads its values from a table with a row per member, so
 `astli test Fixed` selects by name. A test passes when it reaches
 `$finish` without an error. `astli test --list` names every point, and a failure prints the
 command that repeats it. A new test needs no entry anywhere else, and neither does a new top in
