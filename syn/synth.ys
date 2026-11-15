@@ -11,5 +11,6 @@ check -assert
 
 synth
 
-# No latches: every `always_comb` assigns everything it drives, on every path.
-select -assert-none t:$_DLATCH* t:$dlatch
+# No latches: every `always_comb` assigns everything it drives, on every path. A latch that is
+# meant, as in `chl_tech_clk_gate`, is an `always_latch` marked `(* chl_latch *)`.
+select -assert-none t:$_DLATCH* t:$dlatch %u a:chl_latch %d

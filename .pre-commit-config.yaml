@@ -45,7 +45,7 @@ repos:
         entry: just synth
         language: system
         pass_filenames: false
-        files: (^(rtl|syn|include)/|^astli\.toml$)
+        files: (^(rtl|tech|syn|include)/|^astli\.toml$)
         stages: [pre-push]
       - id: spdx-header
         name: SPDX license header

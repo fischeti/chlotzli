@@ -1,6 +1,6 @@
 [package]
 name = "chlotzli"
-sources = ["rtl", "include", "checks", "syn", "test"]
+sources = ["rtl", "tech", "include", "checks", "syn", "test"]
 include-dirs = ["include"]
 dev = ["test/**", "syn/**"]
 

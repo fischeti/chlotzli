@@ -57,6 +57,36 @@ A library of small, reusable SystemVerilog RTL cells.
 | `chl_stream_xbar` | Connects `NumIn` valid/ready streams to `NumOut`: each item goes to the output its `sel_i` names, and each output chooses among the inputs as `chl_stream_arbiter` does (same `Policy` and `Impl`), with `idx_o` naming the source. Outputs choose independently; order per input is kept. A `chl_stream_demux` per input, a `chl_stream_arbiter` per output. |
 | `chl_sync` | Brings one bit into the `clk_i` domain through `Stages` flops (at least 2, no default), reset to `ResetValue`. One bit only; cross buses as Gray code or with a handshake. |
 
+## Technology cells
+
+Clock paths go through the cells in `tech/`, `chl_tech_<name>`, which a technology replaces with
+its own. Built from ordinary logic, a clock gate or multiplexer could glitch, and synthesis would
+restructure it where clock-tree tools no longer find it. Each cell is one file with fixed ports and
+no parameters, and holds the behaviour a replacement must keep; simulation and `just synth` use it
+as it is.
+
+| Cell | Description |
+|---|---|
+| `chl_tech_clk_buf` | `clk_o` is `clk_i`: a cell synthesis keeps, to define a generated clock on or to split a clock net at. |
+| `chl_tech_clk_gate` | Clock gate: `clk_o` is `clk_i` while `en_i` or `test_en_i` is high, low otherwise. The enable is latched while `clk_i` is low, so only whole high phases pass. `test_en_i` is for scan test. |
+| `chl_tech_clk_inv` | `clk_o` is `clk_i` inverted. |
+| `chl_tech_clk_mux2` | `clk_o` is `clk1_i` while `sel_i` is high and `clk0_i` while it is low. Switches at once, so not glitch-free between running clocks. |
+
+To replace them, the root package of a design defines modules of the same names and ports, each in
+a file of its own, and names them in an override. Behind a feature, the override holds only while
+the feature is on, so simulation can keep the behaviour:
+
+```toml
+[features]
+asic = { sources = ["tech/asic/**"] }
+
+[overrides]
+chlotzli = ["chl_tech_*"]
+```
+
+astli takes a replacement only from the root package, so a cell from a technology's own package
+needs a module there of the chlotzli name that instantiates it.
+
 ## Use
 
 ```toml
@@ -107,7 +137,8 @@ test needs no entry anywhere else, and neither does a new top in `syn/`, which `
 `just synth` find there.
 
 `just synth` fails on latches, logic loops and multiply driven nets, and on concurrent assertions
-in `rtl/`, which sv-elab rejects; run-time checks belong in `checks/`. It is not part of CI; a
+in `rtl/`, which sv-elab rejects; run-time checks belong in `checks/`. A latch that is meant, as in
+`chl_tech_clk_gate`, is an `always_latch` marked `(* chl_latch *)`. It is not part of CI; a
 pre-push hook runs it instead.
 
 For [slang-server](https://github.com/hudson-trading/slang-server), write its file list once,
@@ -119,8 +150,9 @@ just flist
 
 Commits run the hooks in `.pre-commit-config.yaml` (formatting, lint, design check, SPDX
 headers, typos, and a [conventional commit](https://www.conventionalcommits.org/) message), and a
-push runs `just synth` when `rtl/`, `syn/`, `include/` or `astli.toml` changed. Install them once
-with [prek](https://github.com/j178/prek) or pre-commit, and again after the hook types change:
+push runs `just synth` when `rtl/`, `tech/`, `syn/`, `include/` or `astli.toml` changed. Install
+them once with [prek](https://github.com/j178/prek) or pre-commit, and again after the hook types
+change:
 
 ```sh
 prek install
