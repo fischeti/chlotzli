@@ -179,4 +179,24 @@ package chl_pkg;
     StreamArbTree
   } stream_arb_impl_e;
 
+  /// Error correction of `chl_sram_1rw` and `chl_sram_1r1w`.
+  typedef enum logic {
+    /// None: the SRAM holds the data as it is.
+    SramEccNone,
+    /// The SECDED code of `chl_ecc_enc` on every byte: one flipped bit per byte is corrected, two
+    /// are flagged.
+    SramEccSecded
+  } sram_ecc_e;
+
+  /// Width of a word in the `chl_tech_sram_*` under `chl_sram_1rw` or `chl_sram_1r1w`: every byte
+  /// of `byte_width` bits, with its check bits under `SramEccSecded`.
+  function automatic int unsigned sram_code_width(
+    int unsigned data_width,
+    int unsigned byte_width,
+    sram_ecc_e ecc
+  );
+    return (data_width / byte_width) *
+           ((ecc == SramEccSecded) ? ecc_code_width(byte_width) : byte_width);
+  endfunction
+
 endpackage

@@ -1,0 +1,102 @@
+// Copyright 2026 Tim Fischer
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
+// Single-port SRAM of `NumWords` words of `DataWidth` bits on a `chl_tech_sram_1rw`, with error
+// correction and a read latency of choice. `req_i` asks for an access at `addr_i`: a write with
+// `we_i`, of the bytes of `wdata_i` that `be_i` enables, `ByteWidth` bits each; a read without.
+// A read's word comes at `rdata_o` with `rvalid_o`, `Latency` cycles later, and holds until the
+// next one; there is no backpressure. Accesses go one per cycle at full throughput.
+//
+// With `Ecc` set to `SramEccSecded`, every byte is stored with the check bits of `chl_ecc_enc`,
+// so a byte write is still one write. A read corrects one flipped bit per byte and flags it with
+// `ecc_single_o`; two in a byte are flagged with `ecc_double_o`, and that byte is wrong. Bytes
+// never written hold no valid code and may raise either flag, so write a word before reading it.
+// `ByteWidth = DataWidth` gives the fewest check bits, such as 7 for 32 bits.
+//
+// With `Latency` 2 or more, the first extra register follows the SRAM and the others the decoder;
+// see `chl_sram_read`. The contents, as the SRAM's, are undefined until written and keep their
+// values through a reset; `rst_ni` resets only `rvalid_o`.
+
+`include "chlotzli/assertions.svh"
+
+module chl_sram_1rw #(
+  parameter int unsigned        NumWords,
+  parameter int unsigned        DataWidth,
+  /// Bits per write enable, each with its own check bits; `DataWidth` for whole words only. Must
+  /// divide `DataWidth`.
+  parameter int unsigned        ByteWidth = DataWidth,
+  parameter chl_pkg::sram_ecc_e Ecc       = chl_pkg::SramEccNone,
+  /// Cycles from a read to its word, at least 1.
+  parameter int unsigned        Latency   = 1
+) (
+  input  logic clk_i,
+  input  logic rst_ni,
+  /// Access in this cycle.
+  input  logic req_i,
+  /// Write if high, read if low.
+  input  logic we_i,
+  input  logic [chl_pkg::idx_width(NumWords)-1:0] addr_i,
+  input  logic [DataWidth-1:0]           wdata_i,
+  /// One enable per `ByteWidth` bits of `wdata_i`, byte 0 in the low bits.
+  input  logic [DataWidth/ByteWidth-1:0] be_i,
+  /// The word of a read is at `rdata_o`, `Latency` cycles after it.
+  output logic rvalid_o,
+  /// The word last read, corrected.
+  output logic [DataWidth-1:0] rdata_o,
+  /// One byte or more of `rdata_o` had a flipped bit, which is corrected.
+  output logic ecc_single_o,
+  /// One byte or more of `rdata_o` had two flipped bits and is wrong.
+  output logic ecc_double_o
+);
+  localparam int unsigned NumBytes  = DataWidth / ByteWidth;
+  localparam int unsigned CodeWidth = chl_pkg::sram_code_width(DataWidth, ByteWidth, Ecc);
+  localparam int unsigned GranWidth = CodeWidth / NumBytes;
+
+  `CHL_STATIC_ASSERT(byte_width, (ByteWidth >= 1) && (DataWidth % ByteWidth == 0),
+                     "ByteWidth must divide DataWidth")
+
+  logic [CodeWidth-1:0] wcode, rcode;
+
+  for (genvar b = 0; b < NumBytes; b++) begin : gen_byte
+    if (Ecc == chl_pkg::SramEccSecded) begin : gen_ecc
+      chl_ecc_enc #(
+        .DataWidth(ByteWidth)
+      ) i_enc (
+        .data_i(wdata_i[b*ByteWidth +: ByteWidth]),
+        .code_o(wcode[b*GranWidth +: GranWidth])
+      );
+    end else begin : gen_plain
+      assign wcode[b*GranWidth +: GranWidth] = wdata_i[b*ByteWidth +: ByteWidth];
+    end
+  end
+
+  chl_tech_sram_1rw #(
+    .NumWords (NumWords),
+    .DataWidth(CodeWidth),
+    .ByteWidth(GranWidth)
+  ) i_sram (
+    .clk_i  (clk_i),
+    .req_i  (req_i),
+    .we_i   (we_i),
+    .addr_i (addr_i),
+    .wdata_i(wcode),
+    .be_i   (be_i),
+    .rdata_o(rcode)
+  );
+
+  chl_sram_read #(
+    .DataWidth(DataWidth),
+    .ByteWidth(ByteWidth),
+    .Ecc      (Ecc),
+    .Latency  (Latency)
+  ) i_read (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+    .read_i  (req_i && !we_i),
+    .code_i  (rcode),
+    .rvalid_o(rvalid_o),
+    .rdata_o (rdata_o),
+    .single_o(ecc_single_o),
+    .double_o(ecc_double_o)
+  );
+endmodule
