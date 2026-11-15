@@ -1,8 +1,8 @@
 // Copyright 2026 Tim Fischer
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
-// A `chl_credit_tx` and a `chl_credit_rx` with `NumCredits`, joined by a `chl_delay` of
-// `FwdStages` on the link and one of `RetStages` on the credit return. The source numbers its
+// A `chl_credit_tx` and a `chl_credit_rx` with `NumCredits`, joined by a `chl_credit_delay`
+// with `FwdStages` on the link and `RetStages` on the credit return. The source numbers its
 // items. First the source always offers and the sink always takes: after a warm-up, every window of
 // `Windows` round trips must carry exactly `min(NumCredits, round trip)` items per round trip, so
 // one per cycle with enough credits. Then source and sink are random. The items must come out in
@@ -44,16 +44,19 @@ module chl_credit_bench #(
     .credit_i(tx_credit)
   );
 
-  chl_delay #(
-    .data_t(item_t),
-    .Stages(FwdStages)
+  chl_credit_delay #(
+    .data_t   (item_t),
+    .FwdStages(FwdStages),
+    .RetStages(RetStages)
   ) i_link (
-    .clk_i  (clk_i),
-    .rst_ni (rst_ni),
-    .valid_i(tx_valid),
-    .data_i (tx_data),
-    .valid_o(rx_valid),
-    .data_o (rx_data)
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+    .valid_i (tx_valid),
+    .data_i  (tx_data),
+    .credit_o(tx_credit),
+    .valid_o (rx_valid),
+    .data_o  (rx_data),
+    .credit_i(rx_credit)
   );
 
   chl_credit_rx #(
@@ -68,21 +71,6 @@ module chl_credit_bench #(
     .ready_i (out_ready),
     .data_o  (out_data),
     .credit_o(rx_credit)
-  );
-
-  // The credit return carries no data.
-  logic unused_credit_data;
-
-  chl_delay #(
-    .data_t(logic),
-    .Stages(RetStages)
-  ) i_return (
-    .clk_i  (clk_i),
-    .rst_ni (rst_ni),
-    .valid_i(rx_credit),
-    .data_i (1'b0),
-    .valid_o(tx_credit),
-    .data_o (unused_credit_data)
   );
 
   // High while the source always offers and the sink always takes.

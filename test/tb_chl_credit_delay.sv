@@ -1,11 +1,13 @@
 // Copyright 2026 Tim Fischer
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
-// Testbench for `chl_delay`: runs one bench per number of stages, in parallel.
+// Testbench for `chl_credit_delay`: runs one bench per number of link and return stages, in
+// parallel.
 
-module tb_chl_delay;
-  localparam int unsigned NumBenches         = 5;
-  localparam int unsigned Stages[NumBenches] = '{0, 1, 2, 3, 7};
+module tb_chl_credit_delay;
+  localparam int unsigned NumBenches            = 6;
+  localparam int unsigned FwdStages[NumBenches] = '{0, 1, 0, 1, 2, 7};
+  localparam int unsigned RetStages[NumBenches] = '{0, 0, 1, 1, 3, 2};
 
   logic clk, rst_n;
   logic [NumBenches-1:0] done;
@@ -22,8 +24,9 @@ module tb_chl_delay;
   end
 
   for (genvar i = 0; i < NumBenches; i++) begin : gen_bench
-    chl_delay_bench #(
-      .Stages(Stages[i])
+    chl_credit_delay_bench #(
+      .FwdStages(FwdStages[i]),
+      .RetStages(RetStages[i])
     ) i_bench (
       .clk_i (clk),
       .rst_ni(rst_n),

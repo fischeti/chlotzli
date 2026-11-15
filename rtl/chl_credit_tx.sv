@@ -7,8 +7,8 @@
 // and takes one back with every `credit_i` pulse. It takes items only while it holds a credit, so
 // the receiver always has room, however long the link and the credit return take.
 //
-// Pipeline the link and the credit return with plain registers, such as `chl_delay`: neither needs
-// any handshake. They only lengthen the round trip, `chl_pkg::credit_round_trip`; with at least
+// Pipeline the link and the credit return with plain registers, such as `chl_credit_delay`:
+// neither needs any handshake. They only lengthen the round trip, `chl_pkg::credit_round_trip`; with at least
 // that many credits, the link carries an item in every cycle, with fewer it carries one per
 // credit and round trip. Both sides must reset together, so that no credit is lost or doubled.
 //
