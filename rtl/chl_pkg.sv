@@ -100,6 +100,38 @@ package chl_pkg;
     return fwd_stages + ret_stages + 2;
   endfunction
 
+  /// Check bits of the SECDED code of `chl_ecc_enc` and `chl_ecc_dec` for `data_width` data bits:
+  /// the fewest `r` with at least `data_width` odd-weight columns of weight 3 or more, of which
+  /// there are `2^(r-1) - r`. Zero above `2^15 - 16` data bits.
+  function automatic int unsigned ecc_check_width(int unsigned data_width);
+    for (int unsigned r = 3; r <= 16; r++) begin
+      if ((1 << (r - 1)) - r >= data_width) return r;
+    end
+    return 0;
+  endfunction
+
+  /// Width of a code word of `chl_ecc_enc` and `chl_ecc_dec`: the data and its check bits.
+  function automatic int unsigned ecc_code_width(int unsigned data_width);
+    return data_width + ecc_check_width(data_width);
+  endfunction
+
+  /// Column of data bit `index` in the check matrix of the code with `check_width` check bits:
+  /// bit `r` is set if check bit `r` covers it. Columns are the odd-weight values of weight 3 and
+  /// more, lightest first and in numeric order within a weight; the check bits' own columns are
+  /// the weight-1 values. Cut it to `check_width` bits.
+  function automatic logic [15:0] ecc_column(int unsigned check_width, int unsigned index);
+    int unsigned n = 0;
+    for (int unsigned w = 3; w <= check_width; w += 2) begin
+      for (int unsigned v = 0; v < (1 << check_width); v++) begin
+        if ($countones(v) == w) begin
+          if (n == index) return 16'(v);
+          n++;
+        end
+      end
+    end
+    return '0;
+  endfunction
+
   /// Implementation of `chl_cut`.
   typedef enum logic [1:0] {
     /// Plain wires: no register, no latency.
