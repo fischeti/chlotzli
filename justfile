@@ -1,8 +1,8 @@
 # Testbenches run by `just test`.
-tbs := "tb_chl_arbiter tb_chl_arbiter_weighted tb_chl_cdc_fifo tb_chl_cdc_handshake tb_chl_counter tb_chl_cut tb_chl_fifo tb_chl_find_first tb_chl_lfsr tb_chl_rst_sync tb_chl_stream_arbiter tb_chl_stream_arbiter_equiv tb_chl_stream_demux tb_chl_stream_downsize tb_chl_stream_fork tb_chl_stream_join tb_chl_stream_mux tb_chl_stream_upsize tb_chl_stream_xbar tb_chl_sync"
+tbs := "tb_chl_arbiter tb_chl_arbiter_weighted tb_chl_cdc_fifo tb_chl_cdc_handshake tb_chl_counter tb_chl_cut tb_chl_fifo tb_chl_find_first tb_chl_lfsr tb_chl_popcount tb_chl_rst_sync tb_chl_stream_arbiter tb_chl_stream_arbiter_equiv tb_chl_stream_demux tb_chl_stream_downsize tb_chl_stream_fork tb_chl_stream_join tb_chl_stream_mux tb_chl_stream_upsize tb_chl_stream_xbar tb_chl_sync"
 
 # Tops synthesized by `just synth`, from `syn/`.
-syn_tops := "syn_chl_arbiter_fixed syn_chl_arbiter_rr syn_chl_arbiter_weighted syn_chl_cdc_fifo syn_chl_cdc_handshake syn_chl_counter syn_chl_cut_bypass syn_chl_cut_elastic syn_chl_cut_skid syn_chl_fifo syn_chl_find_first syn_chl_lfsr syn_chl_rst_sync syn_chl_stream_arbiter_mux syn_chl_stream_arbiter_tree syn_chl_stream_demux syn_chl_stream_downsize syn_chl_stream_fork syn_chl_stream_join syn_chl_stream_mux syn_chl_stream_upsize syn_chl_stream_xbar syn_chl_sync"
+syn_tops := "syn_chl_arbiter_fixed syn_chl_arbiter_rr syn_chl_arbiter_weighted syn_chl_cdc_fifo syn_chl_cdc_handshake syn_chl_counter syn_chl_cut_bypass syn_chl_cut_elastic syn_chl_cut_skid syn_chl_fifo syn_chl_find_first syn_chl_lfsr syn_chl_popcount syn_chl_rst_sync syn_chl_stream_arbiter_mux syn_chl_stream_arbiter_tree syn_chl_stream_demux syn_chl_stream_downsize syn_chl_stream_fork syn_chl_stream_join syn_chl_stream_mux syn_chl_stream_upsize syn_chl_stream_xbar syn_chl_sync"
 
 # yosys for `just synth`; it needs `read_slang`. Set `CHL_YOSYS` to one that has it, such as
 # OSS CAD Suite's `bin/yosys`, or to `yosys -m slang` for a yosys with the yosys-slang plugin.
