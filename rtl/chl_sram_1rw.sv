@@ -13,14 +13,18 @@
 // never written hold no valid code and may raise either flag, so write a word before reading it.
 // `ByteWidth = DataWidth` gives the fewest check bits, such as 7 for 32 bits.
 //
-// With `Latency` 2 or more, the first extra register follows the SRAM and the others the decoder;
-// see `chl_sram_read`. The contents, as the SRAM's, are undefined until written and keep their
-// values through a reset; `rst_ni` resets only `rvalid_o`.
+// With `Latency` 2 or more, the first extra register takes the SRAM's output as it is, before
+// the decoders, since a macro's output comes late in the cycle; any further ones follow the
+// decoders. Every register loads only with a read's word, so it holds otherwise.
+//
+// The contents, as the SRAM's, are undefined until written and keep their values through a
+// reset; `rst_ni` resets only `rvalid_o`.
 //
 // `cfg_i` and `status_o` carry the technology's SRAM settings and status, of the types in
 // `chl_tech_pkg`, to and from the SRAM as they are.
 
 `include "chlotzli/assertions.svh"
+`include "chlotzli/registers.svh"
 
 module chl_sram_1rw #(
   parameter int unsigned        NumWords,
@@ -63,8 +67,22 @@ module chl_sram_1rw #(
   `CHL_STATIC_ASSERT(byte_width, (ByteWidth >= 1) && (DataWidth % ByteWidth == 0),
                      "ByteWidth must divide DataWidth")
 
-  logic [CodeWidth-1:0] wcode, rcode;
+  `CHL_STATIC_ASSERT(latency, Latency >= 1, "Latency must be at least 1")
 
+  // A read's word on its way out: the data, corrected, and its error flags.
+  typedef struct packed {
+    logic [DataWidth-1:0] data;
+    logic err_single;
+    logic err_double;
+  } word_t;
+
+  // `wcode` and `rcode`: the words at the SRAM; `code`: `rcode` as it reaches the decoders.
+  logic [CodeWidth-1:0] wcode, rcode, code;
+  logic [NumBytes-1:0]  err_single, err_double;
+  word_t decoded, word;
+  logic  read;
+
+  // Every byte is encoded on its way in and decoded on its way out.
   for (genvar b = 0; b < NumBytes; b++) begin : gen_byte
     if (Ecc == chl_pkg::SramEccSecded) begin : gen_ecc
       chl_ecc_enc #(
@@ -73,8 +91,20 @@ module chl_sram_1rw #(
         .data_i(wdata_i[b*ByteWidth +: ByteWidth]),
         .code_o(wcode[b*GranWidth +: GranWidth])
       );
+      chl_ecc_dec #(
+        .DataWidth(ByteWidth)
+      ) i_dec (
+        .code_i    (code[b*GranWidth +: GranWidth]),
+        .data_o    (decoded.data[b*ByteWidth +: ByteWidth]),
+        .syndrome_o(),
+        .single_o  (err_single[b]),
+        .double_o  (err_double[b])
+      );
     end else begin : gen_plain
-      assign wcode[b*GranWidth +: GranWidth] = wdata_i[b*ByteWidth +: ByteWidth];
+      assign wcode[b*GranWidth +: GranWidth]        = wdata_i[b*ByteWidth +: ByteWidth];
+      assign decoded.data[b*ByteWidth +: ByteWidth] = code[b*GranWidth +: GranWidth];
+      assign err_single[b] = 1'b0;
+      assign err_double[b] = 1'b0;
     end
   end
 
@@ -94,19 +124,51 @@ module chl_sram_1rw #(
     .rdata_o (rcode)
   );
 
-  chl_sram_read #(
-    .DataWidth(DataWidth),
-    .ByteWidth(ByteWidth),
-    .Ecc      (Ecc),
-    .Latency  (Latency)
-  ) i_read (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-    .read_i  (req_i && !we_i),
-    .code_i  (rcode),
-    .rvalid_o(rvalid_o),
-    .rdata_o (rdata_o),
-    .single_o(ecc_single_o),
-    .double_o(ecc_double_o)
-  );
+  assign read = req_i && !we_i;
+
+  // `valid_q[i]`: a read was `i + 1` cycles ago.
+  logic [Latency-1:0] valid_q, valid_d;
+
+  if (Latency == 1) begin : gen_valid_one
+    assign valid_d = read;
+  end else begin : gen_valid_chain
+    assign valid_d = {valid_q[Latency-2:0], read};
+  end
+
+  `CHL_FF(valid_q, valid_d, '0)
+
+  assign rvalid_o = valid_q[Latency-1];
+
+  // The SRAM's output, through a register first with `Latency` 2 or more.
+  if (Latency >= 2) begin : gen_code_reg
+    logic [CodeWidth-1:0] code_q;
+    `CHL_FFLNR(code_q, rcode, valid_q[0])
+    assign code = code_q;
+  end else begin : gen_code_wire
+    assign code = rcode;
+  end
+
+  assign decoded.err_single = |err_single;
+  assign decoded.err_double = |err_double;
+
+  // The decoded word, through the remaining `Latency - 2` registers.
+  if (Latency >= 3) begin : gen_word_regs
+    word_t word_q[Latency-2];
+    word_t word_d[Latency-2];
+    for (genvar k = 0; k < Latency - 2; k++) begin : gen_stage
+      if (k == 0) begin : gen_first
+        assign word_d[k] = decoded;
+      end else begin : gen_next
+        assign word_d[k] = word_q[k-1];
+      end
+      `CHL_FFLNR(word_q[k], word_d[k], valid_q[k+1])
+    end
+    assign word = word_q[Latency-3];
+  end else begin : gen_word_wire
+    assign word = decoded;
+  end
+
+  assign rdata_o      = word.data;
+  assign ecc_single_o = word.err_single;
+  assign ecc_double_o = word.err_double;
 endmodule
