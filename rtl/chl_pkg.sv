@@ -88,6 +88,18 @@ package chl_pkg;
     endcase
   endfunction
 
+  /// Round trip of a credit between `chl_credit_tx` and `chl_credit_rx`, in cycles, with
+  /// `fwd_stages` register stages on the link and `ret_stages` on the credit return: a credit used
+  /// in one cycle can be used again this many cycles later. With at least this many credits, the
+  /// link carries an item in every cycle; with fewer, one item per credit in every round trip.
+  function automatic int unsigned credit_round_trip(
+    int unsigned fwd_stages,
+    int unsigned ret_stages
+  );
+    // One cycle through the receiver's FIFO, and one into the sender's credit count.
+    return fwd_stages + ret_stages + 2;
+  endfunction
+
   /// Implementation of `chl_cut`.
   typedef enum logic [1:0] {
     /// Plain wires: no register, no latency.
