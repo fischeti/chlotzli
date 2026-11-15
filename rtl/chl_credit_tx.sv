@@ -12,8 +12,9 @@
 // that many credits, the link carries an item in every cycle, with fewer it carries one per
 // credit and round trip. Both sides must reset together, so that no credit is lost or doubled.
 //
-// `ready_o` depends only on the credit count, so a credit that comes back is used from the next
-// cycle on. `valid_o` and `data_o` depend combinationally on `valid_i` and `data_i`.
+// The count is a `chl_credit_counter`. `ready_o` depends only on it, so a credit that comes back
+// is used from the next cycle on. `valid_o` and `data_o` depend combinationally on `valid_i` and
+// `data_i`.
 
 `include "chlotzli/assertions.svh"
 
@@ -39,29 +40,25 @@ module chl_credit_tx #(
 
   `CHL_STATIC_ASSERT(num_credits, NumCredits >= 1, "NumCredits must be at least 1")
 
-  // Credits held. An item sent and a credit back in the same cycle leave the count as it is.
-  count_t credits;
-  logic   send, change;
+  logic   send, empty;
+  count_t take, give;
 
-  assign ready_o = (credits != '0);
+  assign ready_o = !empty;
   assign send    = valid_i && ready_o;
   assign valid_o = send;
   assign data_o  = data_i;
-  assign change  = send ^ credit_i;
+  assign take    = count_t'(send);
+  assign give    = count_t'(credit_i);
 
-  chl_counter #(
-    .Width     (CountWidth),
-    .ResetValue(count_t'(NumCredits))
+  chl_credit_counter #(
+    .NumCredits(NumCredits)
   ) i_credits (
-    .clk_i     (clk_i),
-    .rst_ni    (rst_ni),
-    .clear_i   (1'b0),
-    .load_i    (1'b0),
-    .d_i       ('0),
-    .en_i      (change),
-    .down_i    (send),
-    .step_i    (count_t'(1)),
-    .q_o       (credits),
-    .overflow_o()
+    .clk_i    (clk_i),
+    .rst_ni   (rst_ni),
+    .take_i   (take),
+    .give_i   (give),
+    .credits_o(),
+    .empty_o  (empty),
+    .full_o   ()
   );
 endmodule
