@@ -1,12 +1,6 @@
-# Tops synthesized by `just synth`, from `syn/`.
-syn_tops := "syn_chl_arbiter_fixed syn_chl_arbiter_rr syn_chl_arbiter_weighted syn_chl_cdc_fifo syn_chl_cdc_handshake syn_chl_counter syn_chl_credit_counter syn_chl_credit_delay syn_chl_credit_rx syn_chl_credit_tx syn_chl_cut_bypass syn_chl_cut_elastic syn_chl_cut_skid syn_chl_ecc_dec syn_chl_ecc_enc syn_chl_fifo syn_chl_find_first syn_chl_lfsr syn_chl_onehot_to_bin syn_chl_popcount syn_chl_rst_sync syn_chl_stream_arbiter_mux syn_chl_stream_arbiter_tree syn_chl_stream_demux syn_chl_stream_downsize syn_chl_stream_fork syn_chl_stream_join syn_chl_stream_mux syn_chl_stream_upsize syn_chl_stream_xbar syn_chl_sync"
-
 # yosys for `just synth`; it needs `read_slang`. Set `CHL_YOSYS` to one that has it, such as
 # OSS CAD Suite's `bin/yosys`, or to `yosys -m slang` for a yosys with the yosys-slang plugin.
 yosys := env("CHL_YOSYS", "yosys")
-
-# `--top` for every synthesis top: `astli check` and `astli lint` elaborate no top without one.
-tops := "--top " + replace(syn_tops, " ", " --top ")
 
 # List available recipes.
 default:
@@ -16,11 +10,15 @@ default:
 fmt:
     astli fmt
 
-# Check formatting, lint and design: every file, every test's points and every synthesis top.
+# Check formatting, lint and design: every file, every test's points and every top in `syn/`, which
+# `astli lint` and `astli check` elaborate only when named.
 lint:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tops=$(just _syn-tops | sed 's/^/--top /')
     astli fmt --check
-    astli lint --tests {{tops}}
-    astli check --tests {{tops}}
+    astli lint --tests $tops
+    astli check --tests $tops
 
 # Build and run every test, or those a filter selects: `just test fifo`. Arguments go to
 # `astli test`, and those after `--` to every run, as in
@@ -45,7 +43,7 @@ synth:
     out=.astli/synth
     mkdir -p "$out"
     rc=0
-    for top in {{syn_tops}}; do
+    for top in $(just _syn-tops); do
       astli files -q --no-features --top "$top" > "$out/$top.f" &&
         {{yosys}} -q -l "$out/$top.log" -p "read_slang -f $out/$top.f --top $top; script syn/synth.ys" > /dev/null
       if [ $? -eq 0 ]; then echo "ok    $top"; else echo "FAIL  $top (see $out/$top.log)"; rc=1; fi
@@ -56,6 +54,10 @@ synth:
 # Write the file list for slang-server: every source, so cells no testbench reaches resolve too.
 flist:
     astli files -q > .slang/chlotzli.f
+
+# The tops in `syn/`: the modules there that nothing instantiates.
+_syn-tops:
+    @astli files -q --emit tops syn/*.sv
 
 # Remove build output.
 clean:
