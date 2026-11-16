@@ -29,6 +29,7 @@ A library of small, reusable SystemVerilog RTL cells.
 
 | Cell | Description |
 |---|---|
+| `chl_addr_decode` | Finds the rule whose range `FirstAddr[i]` to `LastAddr[i]` (both included) holds `addr_i`: `hit_o`, a one-hot `match_o` and its position `idx_o`, 0 on a miss. Rules are parameters, in any order and with gaps, but may not overlap, which elaboration checks. Two constant comparisons per rule and a `chl_onehot_to_bin`. Combinational. |
 | `chl_arbiter` | Grants one of `NumReq` requests, offered as a valid/ready handshake. `Policy`: `ArbRoundRobin` (default; moves on only when a grant is used) or `ArbFixed` (lowest index wins). An unused grant holds while its request does. Log-depth `chl_find_first` trees. |
 | `chl_arbiter_weighted` | Weighted round robin: like `chl_arbiter`, but a winner keeps its turn for up to `weight_i` used grants while it keeps requesting, so shares follow the weights. A weight of 0 counts as 1. Weights are read only when a grant is used. |
 | `chl_cdc_fifo` | Valid/ready FIFO of `Depth` items (a power of two) from one clock domain to another. Gray-coded pointers cross through `chl_sync` chains of `SyncStages` flops; each side's count is safe for that side. No combinational path through it. |
