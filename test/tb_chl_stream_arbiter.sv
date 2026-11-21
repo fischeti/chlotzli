@@ -105,30 +105,44 @@ module tb_chl_stream_arbiter;
     );
   end
 
-  // Sink: random back-pressure.
+  // Sink: random back-pressure. Items taken at the output.
+  int unsigned taken;
+
   chl_tb_stream_sink i_sink (
     .clk_i          (clk),
     .rst_ni         (rst_n),
     .ready_percent_i(75),
     .valid_i        (out_valid),
     .ready_o        (out_ready),
-    .count_o        ()
+    .count_o        (taken)
   );
 
   // A stalled output holds.
   `CHL_ASSERT_STREAM(out, out_valid, out_ready, out_data, clk, rst_n)
 
-  // Items received per input.
-  int unsigned      received[NumIn];
-  int unsigned      total;
+  // Every item comes out once, from the input `idx_o` names, in order per input.
+  chl_tb_stream_scoreboard #(
+    .data_t(item_t),
+    .NumIn (NumIn)
+  ) i_scoreboard (
+    .clk_i      (clk),
+    .rst_ni     (rst_n),
+    .in_valid_i (in_valid),
+    .in_ready_i (in_ready),
+    .in_data_i  (in_data),
+    .out_valid_i(out_valid),
+    .out_ready_i(out_ready),
+    .out_data_i (out_data),
+    .out_idx_i  (idx),
+    .count_o    ()
+  );
+
   logic [NumIn-1:0] expected_ready;
 
   initial begin
-    for (int unsigned i = 0; i < NumIn; i++) received[i] = 0;
-    total = 0;
-    done  = 1'b0;
+    done = 1'b0;
     @(posedge rst_n);
-    while (total < NumIn * NumItems) begin
+    while (taken < NumIn * NumItems) begin
       @(posedge clk);
       if (out_valid != (in_valid != '0)) begin
         $fatal(1, "%0d/%0d/%0d: valid_o %0b for valid_i %b", NumIn, Policy, Impl, out_valid,
@@ -143,14 +157,6 @@ module tb_chl_stream_arbiter;
       end
       if (out_valid && (out_data != in_data[idx])) begin
         $fatal(1, "%0d/%0d/%0d: data_o is not the item of input %0d", NumIn, Policy, Impl, idx);
-      end
-      if (out_valid && out_ready) begin
-        if ((out_data.src != 8'(idx)) || (out_data.seq != 16'(received[idx]))) begin
-          $fatal(1, "%0d/%0d/%0d: input %0d item %0d: got item %0d of input %0d", NumIn, Policy,
-                 Impl, idx, received[idx], out_data.seq, out_data.src);
-        end
-        received[idx]++;
-        total++;
       end
     end
     done = 1'b1;

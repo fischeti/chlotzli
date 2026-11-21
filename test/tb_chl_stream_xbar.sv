@@ -170,15 +170,31 @@ module tb_chl_stream_xbar;
     `CHL_ASSERT_STREAM(out, out_valid[o], out_ready[o], out_data[o], clk, rst_n)
   end
 
-  // Items taken per input.
-  int unsigned       received[NumIn];
+  // Every item comes out once, from the input `idx_o` names, in order per input.
+  chl_tb_stream_scoreboard #(
+    .data_t(item_t),
+    .NumIn (NumIn),
+    .NumOut(NumOut)
+  ) i_scoreboard (
+    .clk_i      (clk),
+    .rst_ni     (rst_n),
+    .in_valid_i (in_valid),
+    .in_ready_i (in_ready),
+    .in_data_i  (in_data),
+    .out_valid_i(out_valid),
+    .out_ready_i(out_ready),
+    .out_data_i (out_data),
+    .out_idx_i  (out_idx),
+    .count_o    ()
+  );
+
+  // Items taken at the outputs, in total.
   int unsigned       total;
   logic [NumOut-1:0] expected_valid;
   logic [NumIn-1:0]  expected_ready;
   in_idx_t           src;
 
   initial begin
-    for (int unsigned i = 0; i < NumIn; i++) received[i] = 0;
     total = 0;
     done  = 1'b0;
     @(posedge rst_n);
@@ -206,13 +222,7 @@ module tb_chl_stream_xbar;
           end
         end
         if (out_valid[o] && out_ready[o]) begin
-          if ((out_data[o].src != 8'(src)) || (out_data[o].seq != 16'(received[src]))) begin
-            $fatal(1, "%0dx%0d/%0d/%0d: input %0d item %0d: output %0d got item %0d of input %0d",
-                   NumIn, NumOut, Policy, Impl, src, received[src], o, out_data[o].seq,
-                   out_data[o].src);
-          end
           expected_ready[src] = 1'b1;
-          received[src]++;
           total++;
         end
       end

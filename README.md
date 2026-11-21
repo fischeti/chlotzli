@@ -132,6 +132,7 @@ sim = { dependencies = ["chlotzli/checks", "chlotzli/vip"] }
 | Piece | Description |
 |---|---|
 | `chl_tb_clk_rst` | A free-running clock of `HalfPeriod` nanoseconds per edge, starting after `Offset` nanoseconds, and an active-low reset that rises at the falling edge after `ResetCycles` rising edges. With `MaxCycles` above 0, fails a simulation that runs longer. |
+| `chl_tb_stream_scoreboard` | Watches `NumIn` valid/ready streams into a design and `NumOut` out of it, and fails the simulation unless every item that comes out is the oldest one not yet out from the input its `out_idx_i` names. Compares any packed `data_t`; `count_o` counts the items still inside. |
 | `chl_tb_stream_source` | Offers `NumItems` items of any `data_t` on a valid/ready stream, with random gaps, `valid_percent_i` in 100 per cycle where one is due, and keeps to the valid/ready rule. Samples at the rising edge and drives at the falling edge; `count_o` counts the items taken, so `data_i` can number them. |
 | `chl_tb_stream_sink` | Random back-pressure on a valid/ready stream: ready with a chance of `ready_percent_i` in 100 per cycle, with a count of the items taken. Checks nothing; put `` `CHL_ASSERT_STREAM `` next to it for the valid/ready rule. |
 

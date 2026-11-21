@@ -124,8 +124,8 @@ module tb_chl_credit;
   // High while the source always offers and the sink always takes.
   logic saturate;
 
-  // Items taken at the input.
-  int unsigned sent;
+  // Items taken at the input and at the output.
+  int unsigned sent, received;
 
   // Source: numbered items, back to back while saturating, with random gaps after.
   chl_tb_stream_source #(
@@ -149,7 +149,7 @@ module tb_chl_credit;
     .ready_percent_i(saturate ? 100 : 75),
     .valid_i        (out_valid),
     .ready_o        (out_ready),
-    .count_o        ()
+    .count_o        (received)
   );
 
   // Throughput: count the items taken over `Windows` round trips after a warm-up.
@@ -172,25 +172,30 @@ module tb_chl_credit;
   end
 
   // Every item must come out once, in order.
-  int unsigned received;
+  // Every item comes out once, in order.
+  chl_tb_stream_scoreboard #(
+    .data_t(item_t)
+  ) i_scoreboard (
+    .clk_i      (clk),
+    .rst_ni     (rst_n),
+    .in_valid_i (in_valid),
+    .in_ready_i (in_ready),
+    .in_data_i  (in_data),
+    .out_valid_i(out_valid),
+    .out_ready_i(out_ready),
+    .out_data_i (out_data),
+    .out_idx_i  ('0),
+    .count_o    ()
+  );
+
   initial begin
-    received = 0;
-    done     = 1'b0;
-    @(posedge rst_n);
-    while (received < NumItems) begin
-      @(posedge clk);
-      if (out_valid && out_ready) begin
-        if (out_data != item_t'(received)) begin
-          $fatal(1, "%0d/%0d/%0d: item %0d came out as %0d", FwdStages, RetStages, NumCredits,
-                 received, out_data);
-        end
-        received++;
-      end
-    end
+    done = 1'b0;
+    wait (received == NumItems);
     if (saturate) $fatal(1, "%0d/%0d/%0d: items ran out while saturated", FwdStages, RetStages,
                          NumCredits);
     done = 1'b1;
   end
+
   initial begin
     wait (done);
     $finish;

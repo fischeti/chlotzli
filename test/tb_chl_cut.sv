@@ -84,18 +84,23 @@ module tb_chl_cut;
   // A stalled output holds.
   `CHL_ASSERT_STREAM(out, out_valid, out_ready, out_data, clk, rst_n)
 
-  // Check order.
-  initial begin
-    done = 1'b0;
-    @(posedge rst_n);
-    while (received < NumItems) begin
-      @(posedge clk);
-      if (out_valid && out_ready && (out_data != data_t'(received))) begin
-        $fatal(1, "impl %0d: item %0d: got %0d", Impl, received, out_data);
-      end
-    end
-    done = 1'b1;
-  end
+  // Every item comes out once, in order.
+  chl_tb_stream_scoreboard #(
+    .data_t(data_t)
+  ) i_scoreboard (
+    .clk_i      (clk),
+    .rst_ni     (rst_n),
+    .in_valid_i (in_valid),
+    .in_ready_i (in_ready),
+    .in_data_i  (in_data),
+    .out_valid_i(out_valid),
+    .out_ready_i(out_ready),
+    .out_data_i (out_data),
+    .out_idx_i  ('0),
+    .count_o    ()
+  );
+
+  assign done = (received == NumItems);
 
   initial begin
     wait (done);

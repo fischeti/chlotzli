@@ -80,27 +80,42 @@ module tb_chl_stream_mux;
     end
   end
 
-  // Sink: random back-pressure.
+  // Sink: random back-pressure. Items taken at the output.
+  int unsigned taken;
+
   chl_tb_stream_sink i_sink (
     .clk_i          (clk),
     .rst_ni         (rst_n),
     .ready_percent_i(75),
     .valid_i        (out_valid),
     .ready_o        (out_ready),
-    .count_o        ()
+    .count_o        (taken)
   );
 
-  // Items taken from each input so far.
-  int unsigned      taken[NumIn];
-  logic             in_range, expected_valid, all_taken;
+  // Every item comes out once, from the input `sel_i` names, in order per input.
+  chl_tb_stream_scoreboard #(
+    .data_t(item_t),
+    .NumIn (NumIn)
+  ) i_scoreboard (
+    .clk_i      (clk),
+    .rst_ni     (rst_n),
+    .in_valid_i (in_valid),
+    .in_ready_i (in_ready),
+    .in_data_i  (in_data),
+    .out_valid_i(out_valid),
+    .out_ready_i(out_ready),
+    .out_data_i (out_data),
+    .out_idx_i  (sel),
+    .count_o    ()
+  );
+
+  logic             in_range, expected_valid;
   logic [NumIn-1:0] expected_ready;
 
   initial begin
-    for (int unsigned i = 0; i < NumIn; i++) taken[i] = 0;
-    done      = 1'b0;
-    all_taken = 1'b0;
+    done = 1'b0;
     @(posedge rst_n);
-    while (!all_taken) begin
+    while (taken < NumIn * NumItems) begin
       @(posedge clk);
       in_range       = (int'(sel) < NumIn);
       expected_valid = in_range && in_valid[sel];
@@ -117,15 +132,6 @@ module tb_chl_stream_mux;
         $fatal(1, "NumIn %0d: data_o %0d/%0d, but input %0d offers %0d/%0d", NumIn, out_data.src,
                out_data.seq, sel, in_data[sel].src, in_data[sel].seq);
       end
-      if (out_valid && out_ready) begin
-        if ((out_data.src != 8'(sel)) || (out_data.seq != 16'(taken[sel]))) begin
-          $fatal(1, "NumIn %0d: took item %0d/%0d from input %0d, expected item %0d", NumIn,
-                 out_data.src, out_data.seq, sel, taken[sel]);
-        end
-        taken[sel]++;
-      end
-      all_taken = 1'b1;
-      for (int unsigned i = 0; i < NumIn; i++) if (taken[i] != NumItems) all_taken = 1'b0;
     end
     done = 1'b1;
   end
