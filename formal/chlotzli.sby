@@ -6,16 +6,22 @@
 # yosys-slang cannot resolve a type parameter passed through `bind`, which most checkers take.
 
 [tasks]
-ecc_w1      ecc  comb
-ecc_w4      ecc  comb
-ecc_w11     ecc  comb
-ecc_w57     ecc  comb
-ecc_w64     ecc  comb
-fifo_d1     fifo seq
-fifo_d2     fifo seq
-fifo_d3     fifo seq
-fifo_d8     fifo seq
-fifo_d3_cov fifo cov
+ecc_w1        ecc   comb
+ecc_w4        ecc   comb
+ecc_w11       ecc   comb
+ecc_w57       ecc   comb
+ecc_w64       ecc   comb
+fifo_d1       fifo  seq
+fifo_d2       fifo  seq
+fifo_d3       fifo  seq
+fifo_d8       fifo  seq
+fifo_d3_cov   fifo  cov
+rob_d1_w1     rob   seq
+rob_d3_w1     rob   seq
+rob_d4_w2     rob   seq
+rob_d5_w3     rob   seq
+rob_d8_w3     rob   seq
+rob_d4_w2_cov rob   cov
 
 [options]
 comb: mode prove
@@ -30,16 +36,22 @@ seq:  abc pdr
 cov:  smtbmc bitwuzla
 
 [script]
-ecc_w1:      read_slang -f formal.f --top fv_chl_ecc -G DataWidth=1
-ecc_w4:      read_slang -f formal.f --top fv_chl_ecc -G DataWidth=4
-ecc_w11:     read_slang -f formal.f --top fv_chl_ecc -G DataWidth=11
-ecc_w57:     read_slang -f formal.f --top fv_chl_ecc -G DataWidth=57
-ecc_w64:     read_slang -f formal.f --top fv_chl_ecc -G DataWidth=64
-fifo_d1:     read_slang -f formal.f --top fv_chl_fifo -G Depth=1
-fifo_d2:     read_slang -f formal.f --top fv_chl_fifo -G Depth=2
-fifo_d3:     read_slang -f formal.f --top fv_chl_fifo -G Depth=3
-fifo_d8:     read_slang -f formal.f --top fv_chl_fifo -G Depth=8
-fifo_d3_cov: read_slang -f formal.f --top fv_chl_fifo -G Depth=3
+ecc_w1:        read_slang -f formal.f --top fv_chl_ecc -G DataWidth=1
+ecc_w4:        read_slang -f formal.f --top fv_chl_ecc -G DataWidth=4
+ecc_w11:       read_slang -f formal.f --top fv_chl_ecc -G DataWidth=11
+ecc_w57:       read_slang -f formal.f --top fv_chl_ecc -G DataWidth=57
+ecc_w64:       read_slang -f formal.f --top fv_chl_ecc -G DataWidth=64
+fifo_d1:       read_slang -f formal.f --top fv_chl_fifo -G Depth=1
+fifo_d2:       read_slang -f formal.f --top fv_chl_fifo -G Depth=2
+fifo_d3:       read_slang -f formal.f --top fv_chl_fifo -G Depth=3
+fifo_d8:       read_slang -f formal.f --top fv_chl_fifo -G Depth=8
+fifo_d3_cov:   read_slang -f formal.f --top fv_chl_fifo -G Depth=3
+rob_d1_w1:     read_slang -f formal.f --top fv_chl_rob -G Depth=1 -G NumWr=1
+rob_d3_w1:     read_slang -f formal.f --top fv_chl_rob -G Depth=3 -G NumWr=1
+rob_d4_w2:     read_slang -f formal.f --top fv_chl_rob -G Depth=4 -G NumWr=2
+rob_d5_w3:     read_slang -f formal.f --top fv_chl_rob -G Depth=5 -G NumWr=3
+rob_d8_w3:     read_slang -f formal.f --top fv_chl_rob -G Depth=8 -G NumWr=3
+rob_d4_w2_cov: read_slang -f formal.f --top fv_chl_rob -G Depth=4 -G NumWr=2
 prep
 # An out-of-range read of a memory, such as the FIFO's ring at a pointer past `Depth - 1` that it
 # never reaches, leaves an undriven net, which would become a free input without a name; sby's
