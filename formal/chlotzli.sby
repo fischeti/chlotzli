@@ -32,6 +32,11 @@ sarb_n8_rr_mux      sarb  seq
 sarb_n6_fix_mux     sarb  seq
 sarb_n3_rr_tree_cov sarb  cov
 sarb_n6_fix_mux_cov sarb  cov
+ctx_c1              ctx   seq
+ctx_c3              ctx   seq
+ctx_c4              ctx   seq
+ctx_c8              ctx   seq
+ctx_c3_cov          ctx   cov
 
 [options]
 comb: mode prove
@@ -72,6 +77,11 @@ sarb_n8_rr_mux:      read_slang -f formal.f --top fv_chl_stream_arbiter -G NumIn
 sarb_n6_fix_mux:     read_slang -f formal.f --top fv_chl_stream_arbiter -G NumIn=6 -G Policy=chl_pkg::ArbFixed -G Impl=chl_pkg::StreamArbMux
 sarb_n3_rr_tree_cov: read_slang -f formal.f --top fv_chl_stream_arbiter -G NumIn=3 -G Policy=chl_pkg::ArbRoundRobin -G Impl=chl_pkg::StreamArbTree
 sarb_n6_fix_mux_cov: read_slang -f formal.f --top fv_chl_stream_arbiter -G NumIn=6 -G Policy=chl_pkg::ArbFixed -G Impl=chl_pkg::StreamArbMux
+ctx_c1:              read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits=1
+ctx_c3:              read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits=3
+ctx_c4:              read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits=4
+ctx_c8:              read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits=8
+ctx_c3_cov:          read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits=3
 prep
 # An out-of-range read of a memory, such as the FIFO's ring at a pointer past `Depth - 1` that it
 # never reaches, leaves an undriven net, which would become a free input without a name; sby's
