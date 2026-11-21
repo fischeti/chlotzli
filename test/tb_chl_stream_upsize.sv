@@ -7,6 +7,8 @@
 // output item must hold the next `Ratio` numbers in order, and a stalled output holds. Passes
 // after `NumOut` output items.
 
+`include "chlotzli/assertions.svh"
+
 (* astli_test *)
 module tb_chl_stream_upsize;
   (* astli_sweep = "1, 2, 5" *)
@@ -47,44 +49,44 @@ module tb_chl_stream_upsize;
     .data_o (out_data)
   );
 
-  // Source: offer the next numbered item, with random gaps; hold it until accepted.
+  // Items taken at the input.
   int unsigned sent;
-  logic        accepted;
-  initial begin
-    sent     = 0;
-    in_valid = 1'b0;
-    in_data  = '0;
-    @(posedge rst_n);
-    while (sent < Ratio * NumOut) begin
-      @(posedge clk);
-      accepted = in_valid && in_ready;
-      if (accepted) sent++;
-      @(negedge clk);
-      if (!in_valid || accepted) begin
-        in_valid = (sent < Ratio * NumOut) && ($urandom_range(3) != 0);
-        in_data  = item_t'(sent);
-      end
-    end
-  end
+
+  // Source: numbered items, with random gaps.
+  chl_tb_stream_source #(
+    .data_t  (item_t),
+    .NumItems(Ratio * NumOut)
+  ) i_source (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .valid_percent_i(75),
+    .data_i         (item_t'(sent)),
+    .valid_o        (in_valid),
+    .ready_i        (in_ready),
+    .data_o         (in_data),
+    .count_o        (sent)
+  );
 
   // Sink: random back-pressure.
-  initial begin
-    out_ready = 1'b0;
-    forever begin
-      @(negedge clk);
-      out_ready = ($urandom_range(3) != 0);
-    end
-  end
+  chl_tb_stream_sink i_sink (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .ready_percent_i(75),
+    .valid_i        (out_valid),
+    .ready_o        (out_ready),
+    .count_o        ()
+  );
 
-  // Parts taken towards the current output item, output items taken, and the last cycle's output.
+  // A stalled output holds.
+  `CHL_ASSERT_STREAM(out, out_valid, out_ready, out_data, clk, rst_n)
+
+  // Parts taken towards the current output item, and output items taken.
   int unsigned parts, received;
-  logic        last, expected_valid, expected_ready, stalled;
-  item_t [Ratio-1:0] stalled_data;
+  logic        last, expected_valid, expected_ready;
 
   initial begin
     parts    = 0;
     received = 0;
-    stalled  = 1'b0;
     done     = 1'b0;
     @(posedge rst_n);
     while (received < NumOut) begin
@@ -100,9 +102,6 @@ module tb_chl_stream_upsize;
         $fatal(1, "Ratio %0d: ready_o %0b with %0d parts held, ready_i %0b", Ratio, in_ready, parts,
                out_ready);
       end
-      if (stalled && (!out_valid || (out_data != stalled_data))) begin
-        $fatal(1, "Ratio %0d: output changed while stalled", Ratio);
-      end
       if (out_valid && out_ready) begin
         for (int unsigned k = 0; k < Ratio; k++) begin
           if (out_data[k] != item_t'(received * Ratio + k)) begin
@@ -113,8 +112,6 @@ module tb_chl_stream_upsize;
         received++;
       end
       if (in_valid && in_ready) parts = last ? 0 : parts + 1;
-      stalled      = out_valid && !out_ready;
-      stalled_data = out_data;
     end
     done = 1'b1;
   end

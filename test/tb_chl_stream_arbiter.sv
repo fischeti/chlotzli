@@ -8,6 +8,8 @@
 // once every input sent `NumItems` items and all came out. `tb_chl_stream_arbiter_equiv` runs both
 // implementations side by side.
 
+`include "chlotzli/assertions.svh"
+
 (* astli_test *)
 module tb_chl_stream_arbiter;
   /// The configurations the test runs, a row of `Cfgs` each.
@@ -89,54 +91,47 @@ module tb_chl_stream_arbiter;
     .idx_o  (idx)
   );
 
-  // Sources: offer the next item of each input, with random gaps; hold it until accepted.
+  // Sources: the numbered items of each input, with random gaps. Items taken per input.
+  int unsigned sent[NumIn];
+
   for (genvar i = 0; i < NumIn; i++) begin : gen_source
-    int unsigned sent;
-    logic        valid, accepted;
-    item_t       data;
-
-    assign in_valid[i] = valid;
-    assign in_data[i]  = data;
-
-    initial begin
-      sent  = 0;
-      valid = 1'b0;
-      data  = '0;
-      @(posedge rst_n);
-      while (sent < NumItems) begin
-        @(posedge clk);
-        accepted = valid && in_ready[i];
-        if (accepted) sent++;
-        @(negedge clk);
-        if (!valid || accepted) begin
-          valid = (sent < NumItems) && ($urandom_range(3) != 0);
-          data  = '{src: 8'(i), seq: 16'(sent)};
-        end
-      end
-    end
+    chl_tb_stream_source #(
+      .data_t  (item_t),
+      .NumItems(NumItems)
+    ) i_source (
+      .clk_i          (clk),
+      .rst_ni         (rst_n),
+      .valid_percent_i(75),
+      .data_i         (item_t'{src: 8'(i), seq: 16'(sent[i])}),
+      .valid_o        (in_valid[i]),
+      .ready_i        (in_ready[i]),
+      .data_o         (in_data[i]),
+      .count_o        (sent[i])
+    );
   end
 
   // Sink: random back-pressure.
-  initial begin
-    out_ready = 1'b0;
-    forever begin
-      @(negedge clk);
-      out_ready = ($urandom_range(3) != 0);
-    end
-  end
+  chl_tb_stream_sink i_sink (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .ready_percent_i(75),
+    .valid_i        (out_valid),
+    .ready_o        (out_ready),
+    .count_o        ()
+  );
 
-  // Items received per input, and the output as it was in the last cycle.
+  // A stalled output holds.
+  `CHL_ASSERT_STREAM(out, out_valid, out_ready, out_data, clk, rst_n)
+
+  // Items received per input.
   int unsigned      received[NumIn];
   int unsigned      total;
-  logic             stalled;
-  item_t            stalled_data;
   logic [NumIn-1:0] expected_ready;
 
   initial begin
     for (int unsigned i = 0; i < NumIn; i++) received[i] = 0;
-    total   = 0;
-    stalled = 1'b0;
-    done    = 1'b0;
+    total = 0;
+    done  = 1'b0;
     @(posedge rst_n);
     while (total < NumIn * NumItems) begin
       @(posedge clk);
@@ -154,9 +149,6 @@ module tb_chl_stream_arbiter;
       if (out_valid && (out_data != in_data[idx])) begin
         $fatal(1, "%0d/%0d/%0d: data_o is not the item of input %0d", NumIn, Policy, Impl, idx);
       end
-      if (stalled && (!out_valid || (out_data != stalled_data))) begin
-        $fatal(1, "%0d/%0d/%0d: output changed while stalled", NumIn, Policy, Impl);
-      end
       if (out_valid && out_ready) begin
         if ((out_data.src != 8'(idx)) || (out_data.seq != 16'(received[idx]))) begin
           $fatal(1, "%0d/%0d/%0d: input %0d item %0d: got item %0d of input %0d", NumIn, Policy,
@@ -165,8 +157,6 @@ module tb_chl_stream_arbiter;
         received[idx]++;
         total++;
       end
-      stalled      = out_valid && !out_ready;
-      stalled_data = out_data;
     end
     done = 1'b1;
   end

@@ -36,43 +36,35 @@ module tb_chl_stream_join;
     .ready_i(out_ready)
   );
 
-  // Number of the item each input offers.
-  int unsigned seqs[NumIn];
+  // Sources: numbered items, with random gaps. Items taken per input, and the number of the item
+  // each input offers.
+  int unsigned sent[NumIn], seqs[NumIn];
 
-  // Sources: offer the next numbered item, with random gaps; hold it until accepted.
   for (genvar i = 0; i < NumIn; i++) begin : gen_source
-    int unsigned sent, seq;
-    logic        valid, accepted;
-
-    assign in_valid[i] = valid;
-    assign seqs[i]     = seq;
-
-    initial begin
-      sent  = 0;
-      seq   = 0;
-      valid = 1'b0;
-      @(posedge rst_n);
-      forever begin
-        @(posedge clk);
-        accepted = valid && in_ready[i];
-        if (accepted) sent++;
-        @(negedge clk);
-        if (!valid || accepted) begin
-          valid = ($urandom_range(3) != 0);
-          seq   = sent;
-        end
-      end
-    end
+    chl_tb_stream_source #(
+      .data_t  (int unsigned),
+      .NumItems(NumItems)
+    ) i_source (
+      .clk_i          (clk),
+      .rst_ni         (rst_n),
+      .valid_percent_i(75),
+      .data_i         (sent[i]),
+      .valid_o        (in_valid[i]),
+      .ready_i        (in_ready[i]),
+      .data_o         (seqs[i]),
+      .count_o        (sent[i])
+    );
   end
 
   // Sink: random back-pressure.
-  initial begin
-    out_ready = 1'b0;
-    forever begin
-      @(negedge clk);
-      out_ready = ($urandom_range(3) != 0);
-    end
-  end
+  chl_tb_stream_sink i_sink (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .ready_percent_i(75),
+    .valid_i        (out_valid),
+    .ready_o        (out_ready),
+    .count_o        ()
+  );
 
   // Items that went out.
   int unsigned joined;

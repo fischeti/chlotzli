@@ -6,6 +6,8 @@
 // `ready_o` must never drop. Passes after `NumItems` items,
 // for each implementation.
 
+`include "chlotzli/assertions.svh"
+
 (* astli_test *)
 module tb_chl_cut;
   (* astli_sweep *)
@@ -32,7 +34,7 @@ module tb_chl_cut;
   logic  in_valid, in_ready, out_valid, out_ready;
   data_t in_data, out_data;
 
-  // Items accepted at the input and handed on at the output.
+  // Items taken at the input and at the output, which the source and sink count.
   int unsigned sent, received;
 
   chl_cut #(
@@ -49,34 +51,30 @@ module tb_chl_cut;
     .data_o (out_data)
   );
 
-  // Source: offer item `sent`, with random gaps after the burst; hold it until accepted.
-  // The handshake is sampled at the clock edge, then the next item is driven at the falling edge.
-  logic accepted;
-  initial begin
-    sent     = 0;
-    in_valid = 1'b0;
-    in_data  = '0;
-    @(posedge rst_n);
-    while (sent < NumItems) begin
-      @(posedge clk);
-      accepted = in_valid && in_ready;
-      if (accepted) sent++;
-      @(negedge clk);
-      if (!in_valid || accepted) begin
-        in_valid = (sent < NumItems) && ((sent < NumBurst) || ($urandom_range(3) != 0));
-        in_data  = data_t'(sent);
-      end
-    end
-  end
+  // Source: numbered items, back to back during the burst, with random gaps after it.
+  chl_tb_stream_source #(
+    .data_t  (data_t),
+    .NumItems(NumItems)
+  ) i_source (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .valid_percent_i((sent < NumBurst) ? 100 : 75),
+    .data_i         (data_t'(sent)),
+    .valid_o        (in_valid),
+    .ready_i        (in_ready),
+    .data_o         (in_data),
+    .count_o        (sent)
+  );
 
   // Sink: always ready during the burst, random back-pressure after it.
-  initial begin
-    out_ready = 1'b0;
-    forever begin
-      @(negedge clk);
-      out_ready = (received < NumBurst) || ($urandom_range(3) != 0);
-    end
-  end
+  chl_tb_stream_sink i_sink (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .ready_percent_i((received < NumBurst) ? 100 : 75),
+    .valid_i        (out_valid),
+    .ready_o        (out_ready),
+    .count_o        (received)
+  );
 
   // Full throughput: while the sink takes every item, the cut must take one every cycle.
   initial begin
@@ -89,27 +87,18 @@ module tb_chl_cut;
     end
   end
 
-  // Check order, and that a stalled output holds.
-  logic  stalled;
-  data_t stalled_data;
+  // A stalled output holds.
+  `CHL_ASSERT_STREAM(out, out_valid, out_ready, out_data, clk, rst_n)
+
+  // Check order.
   initial begin
-    received = 0;
-    stalled  = 1'b0;
-    done     = 1'b0;
+    done = 1'b0;
     @(posedge rst_n);
     while (received < NumItems) begin
       @(posedge clk);
-      if (stalled && (!out_valid || (out_data != stalled_data))) begin
-        $fatal(1, "impl %0d: output changed while stalled", Impl);
+      if (out_valid && out_ready && (out_data != data_t'(received))) begin
+        $fatal(1, "impl %0d: item %0d: got %0d", Impl, received, out_data);
       end
-      if (out_valid && out_ready) begin
-        if (out_data != data_t'(received)) begin
-          $fatal(1, "impl %0d: item %0d: got %0d", Impl, received, out_data);
-        end
-        received++;
-      end
-      stalled      = out_valid && !out_ready;
-      stalled_data = out_data;
     end
     done = 1'b1;
   end

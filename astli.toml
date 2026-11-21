@@ -1,6 +1,6 @@
 [package]
 name = "chlotzli"
-sources = ["rtl", "tech", "include", "checks", "syn", "test", "formal"]
+sources = ["rtl", "tech", "include", "checks", "vip", "syn", "test", "formal"]
 include-dirs = ["include"]
 dev = ["test/**", "syn/**", "formal/**"]
 
@@ -8,6 +8,9 @@ dev = ["test/**", "syn/**", "formal/**"]
 # with a feature of its own, e.g. `sim = { dependencies = ["chlotzli/checks"] }`.
 [features]
 checks = { sources = ["checks/**"] }
+# Testbench pieces, such as valid/ready stream sources and sinks; simulation only. A dependent
+# takes them with `astli add chlotzli --features vip`, or through a feature of its own.
+vip = { sources = ["vip/**"] }
 
 [lint]
 deny = ["suspicious", "lowrisc", "restriction"]

@@ -28,10 +28,11 @@ module tb_chl_stream_downsize;
   end
 
   typedef logic [15:0] item_t;
+  typedef item_t [Ratio-1:0] in_t;
 
-  logic in_valid, in_ready, out_valid, out_ready;
-  item_t [Ratio-1:0] in_data;
-  item_t             out_data;
+  logic  in_valid, in_ready, out_valid, out_ready;
+  in_t   in_data;
+  item_t out_data;
 
   chl_stream_downsize #(
     .data_t(item_t),
@@ -47,34 +48,38 @@ module tb_chl_stream_downsize;
     .data_o (out_data)
   );
 
-  // Source: offer the next item, with random gaps; hold it until accepted.
+  // The parts of the next input item, numbered on from the last one's.
   int unsigned sent;
-  logic        accepted;
-  initial begin
-    sent     = 0;
-    in_valid = 1'b0;
-    in_data  = '0;
-    @(posedge rst_n);
-    while (sent < NumIn) begin
-      @(posedge clk);
-      accepted = in_valid && in_ready;
-      if (accepted) sent++;
-      @(negedge clk);
-      if (!in_valid || accepted) begin
-        in_valid = (sent < NumIn) && ($urandom_range(3) != 0);
-        for (int unsigned k = 0; k < Ratio; k++) in_data[k] = item_t'(sent * Ratio + k);
-      end
-    end
+  in_t         next_in;
+
+  always_comb begin
+    for (int unsigned k = 0; k < Ratio; k++) next_in[k] = item_t'(sent * Ratio + k);
   end
 
+  // Source: numbered items, with random gaps.
+  chl_tb_stream_source #(
+    .data_t  (in_t),
+    .NumItems(NumIn)
+  ) i_source (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .valid_percent_i(75),
+    .data_i         (next_in),
+    .valid_o        (in_valid),
+    .ready_i        (in_ready),
+    .data_o         (in_data),
+    .count_o        (sent)
+  );
+
   // Sink: random back-pressure.
-  initial begin
-    out_ready = 1'b0;
-    forever begin
-      @(negedge clk);
-      out_ready = ($urandom_range(3) != 0);
-    end
-  end
+  chl_tb_stream_sink i_sink (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .ready_percent_i(75),
+    .valid_i        (out_valid),
+    .ready_o        (out_ready),
+    .count_o        ()
+  );
 
   // Parts of the current input item sent, and output items taken.
   int unsigned parts, received;

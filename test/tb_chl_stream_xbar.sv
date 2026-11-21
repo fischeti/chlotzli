@@ -10,6 +10,8 @@
 // one, which no output may take. Passes once every item came out, and fails if that takes more
 // than `MaxCycles` cycles.
 
+`include "chlotzli/assertions.svh"
+
 (* astli_test *)
 module tb_chl_stream_xbar;
   /// The configurations the test runs, a row of `Cfgs` each.
@@ -103,65 +105,85 @@ module tb_chl_stream_xbar;
     .idx_o  (out_idx)
   );
 
-  // Sources: offer the next item of each input to a random output, with random gaps; hold it until
-  // accepted. After the last item, offer a `sel_i` that names no output, if the width has one.
-  for (genvar i = 0; i < NumIn; i++) begin : gen_source
-    int unsigned sent;
-    logic        valid, accepted;
-    item_t       data;
-    out_idx_t    sel;
+  // The sources' items: the output each goes to, and the item.
+  typedef struct packed {
+    out_idx_t sel;
+    item_t    item;
+  } req_t;
 
-    assign in_valid[i] = valid;
-    assign in_data[i]  = data;
-    assign in_sel[i]   = sel;
+  // Sources: the numbered items of each input to random outputs, with random gaps. After the last
+  // item, an input offers a `sel_i` that names no output, if the width has one. Items taken per
+  // input.
+  int unsigned sent[NumIn];
+
+  for (genvar i = 0; i < NumIn; i++) begin : gen_source
+    out_idx_t next_sel, bad_sel;
+    req_t     req;
+    logic     req_valid, bad_valid;
+
+    // A random output, new at every rising edge, so settled when the source takes it.
+    initial begin
+      forever begin
+        @(posedge clk);
+        next_sel <= out_idx_t'($urandom_range(NumOut - 1));
+      end
+    end
+
+    chl_tb_stream_source #(
+      .data_t  (req_t),
+      .NumItems(NumItems)
+    ) i_source (
+      .clk_i          (clk),
+      .rst_ni         (rst_n),
+      .valid_percent_i(75),
+      .data_i         (req_t'{sel: next_sel, item: '{src: 8'(i), seq: 16'(sent[i])}}),
+      .valid_o        (req_valid),
+      .ready_i        (in_ready[i]),
+      .data_o         (req),
+      .count_o        (sent[i])
+    );
 
     initial begin
-      sent  = 0;
-      valid = 1'b0;
-      data  = '0;
-      sel   = '0;
-      @(posedge rst_n);
-      while (sent < NumItems) begin
-        @(posedge clk);
-        accepted = valid && in_ready[i];
-        if (accepted) sent++;
-        @(negedge clk);
-        if (!valid || accepted) begin
-          valid = (sent < NumItems) && ($urandom_range(3) != 0);
-          data  = '{src: 8'(i), seq: 16'(sent)};
-          sel   = out_idx_t'($urandom_range(NumOut - 1));
-        end
-      end
-      if (NumSels > NumOut) begin
-        valid = 1'b1;
-        sel   = out_idx_t'($urandom_range(NumSels - 1, NumOut));
-      end
-    end
-  end
-
-  // Sinks: random back-pressure, each on its own.
-  initial begin
-    out_ready = '0;
-    forever begin
+      bad_valid = 1'b0;
+      bad_sel   = '0;
+      wait (sent[i] == NumItems);
       @(negedge clk);
-      for (int unsigned o = 0; o < NumOut; o++) out_ready[o] = ($urandom_range(3) != 0);
+      if (NumSels > NumOut) begin
+        bad_valid = 1'b1;
+        bad_sel   = out_idx_t'($urandom_range(NumSels - 1, NumOut));
+      end
     end
+
+    assign in_valid[i] = req_valid || bad_valid;
+    assign in_data[i]  = req.item;
+    assign in_sel[i]   = bad_valid ? bad_sel : req.sel;
   end
 
-  // Items taken per input, and each output as it was in the last cycle.
-  int unsigned        received[NumIn];
-  int unsigned        total;
-  logic [NumOut-1:0]  stalled;
-  item_t [NumOut-1:0] stalled_data;
-  logic [NumOut-1:0]  expected_valid;
-  logic [NumIn-1:0]   expected_ready;
-  in_idx_t            src;
+  // Sinks: random back-pressure, each on its own; a stalled output holds.
+  for (genvar o = 0; o < NumOut; o++) begin : gen_sink
+    chl_tb_stream_sink i_sink (
+      .clk_i          (clk),
+      .rst_ni         (rst_n),
+      .ready_percent_i(75),
+      .valid_i        (out_valid[o]),
+      .ready_o        (out_ready[o]),
+      .count_o        ()
+    );
+
+    `CHL_ASSERT_STREAM(out, out_valid[o], out_ready[o], out_data[o], clk, rst_n)
+  end
+
+  // Items taken per input.
+  int unsigned       received[NumIn];
+  int unsigned       total;
+  logic [NumOut-1:0] expected_valid;
+  logic [NumIn-1:0]  expected_ready;
+  in_idx_t           src;
 
   initial begin
     for (int unsigned i = 0; i < NumIn; i++) received[i] = 0;
-    total   = 0;
-    stalled = '0;
-    done    = 1'b0;
+    total = 0;
+    done  = 1'b0;
     @(posedge rst_n);
     while (total < NumIn * NumItems) begin
       @(posedge clk);
@@ -186,10 +208,6 @@ module tb_chl_stream_xbar;
                    NumOut, Policy, Impl, o, src);
           end
         end
-        if (stalled[o] && (!out_valid[o] || (out_data[o] != stalled_data[o]))) begin
-          $fatal(1, "%0dx%0d/%0d/%0d: output %0d changed while stalled", NumIn, NumOut, Policy,
-                 Impl, o);
-        end
         if (out_valid[o] && out_ready[o]) begin
           if ((out_data[o].src != 8'(src)) || (out_data[o].seq != 16'(received[src]))) begin
             $fatal(1, "%0dx%0d/%0d/%0d: input %0d item %0d: output %0d got item %0d of input %0d",
@@ -200,8 +218,6 @@ module tb_chl_stream_xbar;
           received[src]++;
           total++;
         end
-        stalled[o]      = out_valid[o] && !out_ready[o];
-        stalled_data[o] = out_data[o];
       end
       if (in_ready != expected_ready) begin
         $fatal(1, "%0dx%0d/%0d/%0d: ready_o %b, expected %b", NumIn, NumOut, Policy, Impl, in_ready,

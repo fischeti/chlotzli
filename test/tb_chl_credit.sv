@@ -127,35 +127,33 @@ module tb_chl_credit;
   // High while the source always offers and the sink always takes.
   logic saturate;
 
-  // Source: offer the next numbered item, holding it until accepted; with random gaps once
-  // `saturate` falls.
+  // Items taken at the input.
   int unsigned sent;
-  logic        accepted;
-  initial begin
-    sent     = 0;
-    in_valid = 1'b0;
-    in_data  = '0;
-    @(posedge rst_n);
-    while (sent < NumItems) begin
-      @(posedge clk);
-      accepted = in_valid && in_ready;
-      if (accepted) sent++;
-      @(negedge clk);
-      if (!in_valid || accepted) begin
-        in_valid = (sent < NumItems) && (saturate || ($urandom_range(3) != 0));
-        in_data  = item_t'(sent);
-      end
-    end
-  end
 
-  // Sink: always ready while saturated, random back-pressure after.
-  initial begin
-    out_ready = 1'b0;
-    forever begin
-      @(negedge clk);
-      out_ready = saturate || ($urandom_range(3) != 0);
-    end
-  end
+  // Source: numbered items, back to back while saturating, with random gaps after.
+  chl_tb_stream_source #(
+    .data_t  (item_t),
+    .NumItems(NumItems)
+  ) i_source (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .valid_percent_i(saturate ? 100 : 75),
+    .data_i         (item_t'(sent)),
+    .valid_o        (in_valid),
+    .ready_i        (in_ready),
+    .data_o         (in_data),
+    .count_o        (sent)
+  );
+
+  // Sink: always ready while saturating, random back-pressure after.
+  chl_tb_stream_sink i_sink (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .ready_percent_i(saturate ? 100 : 75),
+    .valid_i        (out_valid),
+    .ready_o        (out_ready),
+    .count_o        ()
+  );
 
   // Throughput: count the items taken over `Windows` round trips after a warm-up.
   int unsigned taken;

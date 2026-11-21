@@ -45,46 +45,73 @@ module tb_chl_stream_demux;
     .ready_i(out_ready)
   );
 
-  // Source: offer the next numbered item to a random output, with random gaps; hold it until
-  // accepted. Then offer every `sel_i` that names no output for a few cycles each.
-  int unsigned sent, seq;
-  logic        accepted, source_done;
+  // The source's items: the output each goes to, and its number.
+  typedef struct packed {
+    idx_t        sel;
+    int unsigned seq;
+  } item_t;
+
+  int unsigned sent;
+  idx_t        next_sel;
+  item_t       item;
+  logic        item_valid;
+
+  // A random output, new at every rising edge, so settled when the source takes it.
   initial begin
-    sent        = 0;
-    seq         = 0;
-    in_valid    = 1'b0;
-    sel         = '0;
-    source_done = 1'b0;
-    @(posedge rst_n);
-    while (sent < NumItems) begin
+    forever begin
       @(posedge clk);
-      accepted = in_valid && in_ready;
-      if (accepted) sent++;
-      @(negedge clk);
-      if (!in_valid || accepted) begin
-        in_valid = (sent < NumItems) && ($urandom_range(3) != 0);
-        sel      = idx_t'($urandom_range(NumOut - 1));
-        seq      = sent;
-      end
+      next_sel <= idx_t'($urandom_range(NumOut - 1));
     end
+  end
+
+  // Source: numbered items to random outputs, with random gaps.
+  chl_tb_stream_source #(
+    .data_t  (item_t),
+    .NumItems(NumItems)
+  ) i_source (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .valid_percent_i(75),
+    .data_i         (item_t'{sel: next_sel, seq: sent}),
+    .valid_o        (item_valid),
+    .ready_i        (in_ready),
+    .data_o         (item),
+    .count_o        (sent)
+  );
+
+  // After the last item, offer every `sel_i` that names no output for a few cycles each.
+  logic bad_valid, source_done;
+  idx_t bad_sel;
+
+  initial begin
+    bad_valid   = 1'b0;
+    bad_sel     = '0;
+    source_done = 1'b0;
+    wait (sent == NumItems);
     for (int unsigned s = NumOut; s < NumSels; s++) begin
       @(negedge clk);
-      in_valid = 1'b1;
-      sel      = idx_t'(s);
+      bad_valid = 1'b1;
+      bad_sel   = idx_t'(s);
       repeat (4) @(negedge clk);
     end
     @(negedge clk);
-    in_valid    = 1'b0;
+    bad_valid   = 1'b0;
     source_done = 1'b1;
   end
 
+  assign in_valid = item_valid || bad_valid;
+  assign sel      = bad_valid ? bad_sel : item.sel;
+
   // Sinks: random back-pressure, each on its own.
-  initial begin
-    out_ready = '0;
-    forever begin
-      @(negedge clk);
-      for (int unsigned i = 0; i < NumOut; i++) out_ready[i] = ($urandom_range(3) != 0);
-    end
+  for (genvar o = 0; o < NumOut; o++) begin : gen_sink
+    chl_tb_stream_sink i_sink (
+      .clk_i          (clk),
+      .rst_ni         (rst_n),
+      .ready_percent_i(75),
+      .valid_i        (out_valid[o]),
+      .ready_o        (out_ready[o]),
+      .count_o        ()
+    );
   end
 
   // Items taken at the outputs, in total.
@@ -111,9 +138,9 @@ module tb_chl_stream_demux;
                out_ready);
       end
       if (in_valid && in_ready) begin
-        if (seq != received) begin
-          $fatal(1, "NumOut %0d: output %0d took item %0d, expected item %0d", NumOut, sel, seq,
-                 received);
+        if (item.seq != received) begin
+          $fatal(1, "NumOut %0d: output %0d took item %0d, expected item %0d", NumOut, sel,
+                 item.seq, received);
         end
         received++;
       end

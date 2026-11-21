@@ -55,33 +55,23 @@ module tb_chl_stream_mux;
     .data_o (out_data)
   );
 
-  // Sources: offer the next item of each input, with random gaps; hold it until accepted.
+  // Sources: the numbered items of each input, with random gaps. Items taken per input.
+  int unsigned sent[NumIn];
+
   for (genvar i = 0; i < NumIn; i++) begin : gen_source
-    int unsigned sent;
-    logic        valid, accepted;
-    item_t       data;
-
-    assign in_valid[i] = valid;
-    assign in_data[i]  = data;
-
-    initial begin
-      sent  = 0;
-      valid = 1'b0;
-      data  = '0;
-      @(posedge rst_n);
-      while (sent < NumItems) begin
-        @(posedge clk);
-        accepted = valid && in_ready[i];
-        if (accepted) sent++;
-        @(negedge clk);
-        if (!valid || accepted) begin
-          valid = (sent < NumItems) && ($urandom_range(3) != 0);
-          data  = '{src: 8'(i), seq: 16'(sent)};
-        end
-      end
-      @(negedge clk);
-      valid = 1'b0;
-    end
+    chl_tb_stream_source #(
+      .data_t  (item_t),
+      .NumItems(NumItems)
+    ) i_source (
+      .clk_i          (clk),
+      .rst_ni         (rst_n),
+      .valid_percent_i(75),
+      .data_i         (item_t'{src: 8'(i), seq: 16'(sent[i])}),
+      .valid_o        (in_valid[i]),
+      .ready_i        (in_ready[i]),
+      .data_o         (in_data[i]),
+      .count_o        (sent[i])
+    );
   end
 
   // Selection: a new random `sel_i` unless the output waited in the last cycle.
@@ -97,13 +87,14 @@ module tb_chl_stream_mux;
   end
 
   // Sink: random back-pressure.
-  initial begin
-    out_ready = 1'b0;
-    forever begin
-      @(negedge clk);
-      out_ready = ($urandom_range(3) != 0);
-    end
-  end
+  chl_tb_stream_sink i_sink (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .ready_percent_i(75),
+    .valid_i        (out_valid),
+    .ready_o        (out_ready),
+    .count_o        ()
+  );
 
   // Items taken from each input so far.
   int unsigned      taken[NumIn];

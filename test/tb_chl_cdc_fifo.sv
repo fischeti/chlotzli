@@ -11,6 +11,8 @@
 // configurations pair a fast source with a slow destination, the reverse, nearly equal rates, and a
 // very slow destination, over several depths and synchronizer lengths.
 
+`include "chlotzli/assertions.svh"
+
 (* astli_test *)
 module tb_chl_cdc_fifo;
   /// The configurations the test runs, a row of `Cfgs` each.
@@ -107,39 +109,46 @@ module tb_chl_cdc_fifo;
     dst_rst_n = 1'b1;
   end
 
-  // Source: offer item `sent`, with random gaps; hold it until accepted.
+  // Source: numbered items, with random gaps.
   int unsigned sent;
-  logic        accepted;
+
+  chl_tb_stream_source #(
+    .data_t  (data_t),
+    .NumItems(NumItems)
+  ) i_source (
+    .clk_i          (src_clk),
+    .rst_ni         (src_rst_n),
+    .valid_percent_i(75),
+    .data_i         (data_t'(sent)),
+    .valid_o        (src_valid),
+    .ready_i        (src_ready),
+    .data_o         (src_data),
+    .count_o        (sent)
+  );
+
+  // Destination cycles, to pick the sink's phase.
+  int unsigned dst_cycle;
+
   initial begin
-    sent      = 0;
-    src_valid = 1'b0;
-    src_data  = '0;
-    @(posedge src_rst_n);
-    while (sent < NumItems) begin
-      @(posedge src_clk);
-      accepted = src_valid && src_ready;
-      if (accepted) sent++;
-      @(negedge src_clk);
-      if (!src_valid || accepted) begin
-        src_valid = (sent < NumItems) && ($urandom_range(3) != 0);
-        src_data  = data_t'(sent);
-      end
+    dst_cycle = 0;
+    forever begin
+      @(posedge dst_clk);
+      dst_cycle <= dst_cycle + 1;
     end
-    src_valid = 1'b0;
   end
 
   // Sink: mostly ready or mostly stalled, by phase.
-  int unsigned dst_cycle;
-  initial begin
-    dst_cycle = 0;
-    dst_ready = 1'b0;
-    forever begin
-      @(negedge dst_clk);
-      dst_cycle++;
-      dst_ready = (((dst_cycle / PhaseLen) % 2) == 0) ? ($urandom_range(3) != 0) :
-                  ($urandom_range(7) == 0);
-    end
-  end
+  chl_tb_stream_sink i_sink (
+    .clk_i          (dst_clk),
+    .rst_ni         (dst_rst_n),
+    .ready_percent_i((((dst_cycle / PhaseLen) % 2) == 0) ? 75 : 12),
+    .valid_i        (dst_valid),
+    .ready_o        (dst_ready),
+    .count_o        ()
+  );
+
+  // A stalled output holds.
+  `CHL_ASSERT_STREAM(dst, dst_valid, dst_ready, dst_data, dst_clk, dst_rst_n)
 
   // Items pushed and popped, each counted on its own clock. The edges never meet, so each side may
   // read the other side's count.
@@ -165,13 +174,9 @@ module tb_chl_cdc_fifo;
     end
   end
 
-  logic  stalled;
-  data_t stalled_data;
-
   initial begin
-    popped  = 0;
-    stalled = 1'b0;
-    done    = 1'b0;
+    popped = 0;
+    done   = 1'b0;
     @(posedge dst_rst_n);
     while (popped < NumItems) begin
       @(posedge dst_clk);
@@ -182,17 +187,12 @@ module tb_chl_cdc_fifo;
       if (dst_valid != (dst_count != '0)) begin
         $fatal(1, "depth %0d: dst_valid_o %0b at count %0d", Depth, dst_valid, dst_count);
       end
-      if (stalled && (!dst_valid || (dst_data != stalled_data))) begin
-        $fatal(1, "depth %0d: output changed while stalled", Depth);
-      end
       if (dst_valid && dst_ready) begin
         if (dst_data != data_t'(popped)) begin
           $fatal(1, "depth %0d: item %0d: got %0d", Depth, popped, dst_data);
         end
         popped++;
       end
-      stalled      = dst_valid && !dst_ready;
-      stalled_data = dst_data;
     end
     if (!saw_full) $fatal(1, "depth %0d: the FIFO never filled up", Depth);
     done = 1'b1;

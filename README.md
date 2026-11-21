@@ -121,6 +121,19 @@ A package's own features are on by default when you work in it, so pass `--no-fe
 checks must stay out, such as the file list for synthesis. Without astli, add `checks/` to the
 simulation file list only.
 
+For your own testbenches, the `vip` feature brings the pieces chlotzli's tests are built from, in
+`vip/`. They are for simulation only and off for dependents too; turn them on as the checks:
+
+```toml
+[features]
+sim = { dependencies = ["chlotzli/checks", "chlotzli/vip"] }
+```
+
+| Piece | Description |
+|---|---|
+| `chl_tb_stream_source` | Offers `NumItems` items of any `data_t` on a valid/ready stream, with random gaps, `valid_percent_i` in 100 per cycle where one is due, and keeps to the valid/ready rule. Samples at the rising edge and drives at the falling edge; `count_o` counts the items taken, so `data_i` can number them. |
+| `chl_tb_stream_sink` | Random back-pressure on a valid/ready stream: ready with a chance of `ready_percent_i` in 100 per cycle, with a count of the items taken. Checks nothing; put `` `CHL_ASSERT_STREAM `` next to it for the valid/ready rule. |
+
 ## Development
 
 Needs [astli](https://astli.dev/) 0.6 or later, for `astli test`, Verilator 5 and `just`.

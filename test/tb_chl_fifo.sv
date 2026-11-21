@@ -53,51 +53,57 @@ module tb_chl_fifo;
     .count_o(count)
   );
 
-  // Items accepted at the input; the source is done once it reaches `NumItems`.
+  // Items taken at the input, which the source counts; it is done once it reaches `NumItems`.
   int unsigned sent;
   // Cycles since reset, to pick the random phase.
   int unsigned cycle;
   logic        in_burst, filling;
+  // A random item, new at every rising edge, so settled when the source takes it.
+  data_t       next_data;
 
   assign in_burst = (sent < NumBurst);
   assign filling  = ((cycle / PhaseLen) % 2) == 1;
 
-  // Source: offer a random item, with random gaps after the burst; hold it until accepted.
-  // The handshake is sampled at the clock edge, then the next item is driven at the falling edge.
-  logic accepted;
   initial begin
-    sent     = 0;
-    in_valid = 1'b0;
-    in_data  = '0;
-    @(posedge rst_n);
-    while (sent < NumItems) begin
+    cycle = 0;
+    forever begin
       @(posedge clk);
-      accepted = in_valid && in_ready;
-      if (accepted) sent++;
-      @(negedge clk);
-      if (!in_valid || accepted) begin
-        in_valid = (sent < NumItems) && (in_burst || ($urandom_range(3) != 0));
-        in_data  = data_t'($urandom());
-      end
+      if (rst_n) cycle <= cycle + 1;
+      next_data <= data_t'($urandom());
     end
   end
 
-  // Sink and flush: always ready and no flush during the burst; afterwards the sink is mostly
-  // ready or mostly stalled by phase, and a flush comes now and then until the source is done.
+  // Source: random items, back to back during the burst, with random gaps after it.
+  chl_tb_stream_source #(
+    .data_t  (data_t),
+    .NumItems(NumItems)
+  ) i_source (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .valid_percent_i(in_burst ? 100 : 75),
+    .data_i         (next_data),
+    .valid_o        (in_valid),
+    .ready_i        (in_ready),
+    .data_o         (in_data),
+    .count_o        (sent)
+  );
+
+  // Sink: always ready during the burst; afterwards mostly ready or mostly stalled by phase.
+  chl_tb_stream_sink i_sink (
+    .clk_i          (clk),
+    .rst_ni         (rst_n),
+    .ready_percent_i(in_burst ? 100 : (filling ? 25 : 75)),
+    .valid_i        (out_valid),
+    .ready_o        (out_ready),
+    .count_o        ()
+  );
+
+  // Flush: none during the burst, then now and then until the source is done.
   initial begin
-    cycle     = 0;
-    out_ready = 1'b0;
-    flush     = 1'b0;
+    flush = 1'b0;
     forever begin
       @(negedge clk);
-      if (rst_n) cycle++;
-      if (in_burst) begin
-        out_ready = 1'b1;
-        flush     = 1'b0;
-      end else begin
-        out_ready = filling ? ($urandom_range(3) == 0) : ($urandom_range(3) != 0);
-        flush     = (sent < NumItems) && ($urandom_range(63) == 0);
-      end
+      flush = !in_burst && (sent < NumItems) && ($urandom_range(63) == 0);
     end
   end
 
@@ -132,8 +138,6 @@ module tb_chl_fifo;
     done = 1'b0;
     @(posedge rst_n);
     wait (sent == NumItems);
-    // The model takes the last item at the same edge; let it.
-    @(posedge clk);
     while (model.size() != 0) @(posedge clk);
     done = 1'b1;
   end
