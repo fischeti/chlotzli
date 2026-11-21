@@ -16,11 +16,11 @@ module chl_tech_sram_1r1w_checks #(
   input logic wr_req_i,
   input logic [chl_pkg::idx_width(NumWords)-1:0] wr_addr_i
 );
-  `CHL_ASSERT(rd_addr_in_range, rd_req_i |-> (int'(rd_addr_i) < int'(NumWords)),
+  `CHL_ASSERT(rd_addr_in_range, !rd_req_i || (int'(rd_addr_i) < int'(NumWords)),
               "read at an address of NumWords or more", clk_i, 1'b1)
-  `CHL_ASSERT(wr_addr_in_range, wr_req_i |-> (int'(wr_addr_i) < int'(NumWords)),
+  `CHL_ASSERT(wr_addr_in_range, !wr_req_i || (int'(wr_addr_i) < int'(NumWords)),
               "write at an address of NumWords or more", clk_i, 1'b1)
-  `CHL_ASSERT(no_read_of_write, (rd_req_i && wr_req_i) |-> (rd_addr_i != wr_addr_i),
+  `CHL_ASSERT(no_read_of_write, !(rd_req_i && wr_req_i) || (rd_addr_i != wr_addr_i),
               "read and write of the same address in one cycle", clk_i, 1'b1)
 endmodule
 

@@ -41,10 +41,10 @@ module chl_rob_checks #(
   `CHL_FF(waiting_q, waiting_d, '0)
 
   for (genvar p = 0; p < NumWr; p++) begin : gen_port
-    `CHL_ASSERT(idx_in_range, wr_valid_i[p] |-> (int'(wr_idx_i[p]) < int'(Depth)),
+    `CHL_ASSERT(idx_in_range, !wr_valid_i[p] || (int'(wr_idx_i[p]) < int'(Depth)),
                 "write to a slot of Depth or more")
     `CHL_ASSERT(slot_waiting,
-                (wr_valid_i[p] && (int'(wr_idx_i[p]) < int'(Depth))) |-> waiting[wr_idx_i[p]],
+                !(wr_valid_i[p] && (int'(wr_idx_i[p]) < int'(Depth))) || waiting[wr_idx_i[p]],
                 "write to a slot that is free or already written")
     for (genvar q = p + 1; q < NumWr; q++) begin : gen_other
       `CHL_ASSERT(one_writer, !(wr_valid_i[p] && wr_valid_i[q] && (wr_idx_i[p] == wr_idx_i[q])),

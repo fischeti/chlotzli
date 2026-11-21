@@ -1,6 +1,8 @@
 # yosys for `just synth`; it needs `read_slang`. Set `CHL_YOSYS` to one that has it, such as
 # OSS CAD Suite's `bin/yosys`, or to `yosys -m slang` for a yosys with the yosys-slang plugin.
 yosys := env("CHL_YOSYS", "yosys")
+# sby for `just formal`, such as OSS CAD Suite's `bin/sby`, which runs the suite's yosys.
+sby := env("CHL_SBY", "sby")
 
 # List available recipes.
 default:
@@ -49,6 +51,36 @@ synth:
       if [ $? -eq 0 ]; then echo "ok    $top"; else echo "FAIL  $top (see $out/$top.log)"; rc=1; fi
     done
     if [ "$rc" -eq 0 ]; then echo "=== synthesis: PASS ==="; else echo "=== synthesis: FAIL ==="; fi
+    exit $rc
+
+# Prove the harnesses in `formal/`: every task of `formal/chlotzli.sby`, or those whose names
+# contain a filter, as in `just formal fifo`. Each harness's file list leaves the checks out. Work
+# directories, with a trace for every failure, go to `.astli/formal/`.
+formal filter="":
+    #!/usr/bin/env bash
+    set -uo pipefail
+    out=.astli/formal
+    mkdir -p "$out"
+    read -r sby _ <<< "{{sby}}"
+    if ! command -v "$sby" > /dev/null; then
+      echo "error: no sby at '$sby'; set CHL_SBY, such as to OSS CAD Suite's bin/sby" >&2
+      exit 1
+    fi
+    # Every harness, `formal/fv_<name>.sv`, is a top.
+    tops=$(for f in formal/fv_*.sv; do basename "$f" .sv; done | sed 's/^/--top /')
+    astli files -q --no-features $tops > "$out/formal.f" || exit 1
+    tasks=$(sed -n '/^\[tasks\]/,/^\[/{/^[a-z]/s/ .*//p;}' formal/chlotzli.sby | grep -F -- "{{filter}}")
+    if [ -z "$tasks" ]; then echo "no task matches '{{filter}}'"; exit 1; fi
+    for task in $tasks; do rm -rf "$out/chlotzli_$task"; done
+    {{sby}} -f --prefix "$out/chlotzli" formal/chlotzli.sby $tasks > "$out/sby.log" 2>&1
+    rc=0
+    for task in $tasks; do
+      dir="$out/chlotzli_$task"
+      if [ ! -f "$dir/status" ]; then echo "ERROR  $task (not run, see $out/sby.log)"; rc=1; continue; fi
+      status=$(cut -d' ' -f1 "$dir/status")
+      if [ "$status" = PASS ]; then echo "ok    $task"; else echo "$status  $task (see $dir/logfile.txt)"; rc=1; fi
+    done
+    if [ "$rc" -eq 0 ]; then echo "=== formal: PASS ==="; else echo "=== formal: FAIL ==="; fi
     exit $rc
 
 # Write the file list for slang-server: every source, so cells no test reaches resolve too.

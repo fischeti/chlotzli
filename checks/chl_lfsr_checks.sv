@@ -14,7 +14,7 @@ module chl_lfsr_checks #(
   input logic             load_i,
   input logic [Width-1:0] d_i
 );
-  `CHL_ASSERT(load_nonzero, load_i |-> (d_i != '0), "load_i with d_i zero locks the LFSR up")
+  `CHL_ASSERT(load_nonzero, !load_i || (d_i != '0), "load_i with d_i zero locks the LFSR up")
 endmodule
 
 bind chl_lfsr chl_lfsr_checks #(

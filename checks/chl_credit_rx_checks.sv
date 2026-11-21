@@ -14,7 +14,7 @@ module chl_credit_rx_checks (
   /// The buffer has room.
   input logic link_ready_i
 );
-  `CHL_ASSERT(no_overflow, valid_i |-> link_ready_i,
+  `CHL_ASSERT(no_overflow, !valid_i || link_ready_i,
               "the link brought an item while the buffer was full; it is lost")
 endmodule
 

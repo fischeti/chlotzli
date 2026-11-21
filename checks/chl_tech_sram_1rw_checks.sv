@@ -14,7 +14,7 @@ module chl_tech_sram_1rw_checks #(
   input logic req_i,
   input logic [chl_pkg::idx_width(NumWords)-1:0] addr_i
 );
-  `CHL_ASSERT(addr_in_range, req_i |-> (int'(addr_i) < int'(NumWords)),
+  `CHL_ASSERT(addr_in_range, !req_i || (int'(addr_i) < int'(NumWords)),
               "access at an address of NumWords or more", clk_i, 1'b1)
 endmodule
 

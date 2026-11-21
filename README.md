@@ -22,7 +22,8 @@ A library of small, reusable SystemVerilog RTL cells.
 - Run-time checks live outside the RTL, in `checks/`: one checker module per cell, attached to
   every instance with `bind`. They use `` `CHL_ASSERT `` and `` `CHL_ASSERT_STREAM `` from the same
   file. Every clocked stream cell checks that each stream it takes in keeps `valid` and its item
-  until `ready`.
+  until `ready`. Properties are boolean, checked at every clock edge: an implication is
+  `!(a) || (b)`, as the proofs' yosys frontend takes no `|->`.
 - Clocks are `clk_i`, active-low asynchronous resets are `rst_ni`.
 
 ## Cells
@@ -132,12 +133,21 @@ export CHL_YOSYS=~/.local/opt/oss-cad-suite/bin/yosys  # an unpacked OSS CAD Sui
 export CHL_YOSYS="yosys -m slang"                       # a yosys with the yosys-slang plugin
 ```
 
+`just formal` needs [SymbiYosys](https://github.com/YosysHQ/sby) (`sby`) with such a yosys and
+its solvers, all in OSS CAD Suite. It runs `sby` from `PATH`, or the command in `CHL_SBY`:
+
+```sh
+export CHL_SBY=~/.local/opt/oss-cad-suite/bin/sby
+```
+
 ```sh
 just lint        # format check, lint, design check, every test's points included
 just test        # build and run every test
 just test fifo   # only the tests whose name contains `fifo`
 just test --exact 'tb_chl_fifo[Depth=8]' --nocapture -- +foo  # one point, its output, plusargs
 just synth       # synthesize every cell from syn/, without the checks
+just formal      # prove every harness in formal/
+just formal fifo # only the proofs whose task name contains `fifo`
 ```
 
 Each cell has one test in `test/`, `tb_<cell>`, a module marked `(* astli_test *)` that `astli test`
@@ -149,6 +159,15 @@ change together sweeps an enum that names each configuration, as in
 `astli test --list` names every point, and a failure prints the command that repeats it. A new
 test needs no entry anywhere else, and neither does a new top in `syn/`, which `just lint` and
 `just synth` find there.
+
+Some cells also have a proof in `formal/`: a harness `fv_<cell>`, which drives the cell with free
+inputs, takes the rules on them as given with `` `CHL_ASSUME `` and `` `CHL_ASSUME_STREAM ``, and
+asserts what the cell must do, often against a model, with `` `CHL_COVER `` for the cases a proof
+must reach. Unlike a test, it holds for every input sequence. `formal/chlotzli.sby` runs each
+harness once per configuration, as a task such as `fifo_d3` that names its harness, its
+configuration and its kind of proof; a new harness needs tasks there. A failure leaves a
+counterexample as `trace.vcd` in the task's directory under `.astli/formal/`. The proofs leave the
+checks in `checks/` out: yosys-slang cannot resolve a type parameter passed through `bind`.
 
 `just synth` fails on latches, logic loops and multiply driven nets, and on concurrent assertions
 in `rtl/`, which sv-elab rejects; run-time checks belong in `checks/`. A latch that is meant, as in
