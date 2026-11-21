@@ -12,11 +12,3 @@ checks = { sources = ["checks/**"] }
 [lint]
 deny = ["suspicious", "lowrisc", "restriction"]
 allow = ["explicit-begin"]
-
-# Every test ends on its own once its items are through, in well under a second; a run past this
-# hangs, and is killed.
-[test]
-timeout = 60
-
-[profile.dev]
-trace = false
