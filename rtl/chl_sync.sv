@@ -14,7 +14,8 @@
 //
 // `rst_ni` resets every stage to `ResetValue` at once and may be released at any time: every
 // stage then holds `ResetValue`, so only the first can see a change near an edge, and the chain
-// resolves it like any other. `chl_rst_sync` relies on this.
+// resolves it like any other. The reset is asynchronous even with `CHL_SYNC_RESET`, as it must take
+// effect without a clock: `chl_rst_sync` relies on both.
 
 `include "chlotzli/assertions.svh"
 `include "chlotzli/registers.svh"
@@ -40,5 +41,5 @@ module chl_sync #(
   assign sync_d = {sync_q[Stages-2:0], d_i};
   assign q_o    = sync_q[Stages-1];
 
-  `CHL_FF(sync_q, sync_d, {Stages{ResetValue}})
+  `CHL_FF_ARST(sync_q, sync_d, {Stages{ResetValue}})
 endmodule

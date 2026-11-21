@@ -3,6 +3,10 @@
 yosys := env("CHL_YOSYS", "yosys")
 # sby for `just formal`, such as OSS CAD Suite's `bin/sby`, which runs the suite's yosys.
 sby := env("CHL_SBY", "sby")
+# Reset style of the cells: `async` (the default) or `sync`, which defines `CHL_SYNC_RESET`. Every
+# recipe below that builds the cells takes it, as in `just reset=sync test`, or from `CHL_RESET`.
+reset := env("CHL_RESET", "async")
+defines := if reset == "sync" { "-D CHL_SYNC_RESET" } else if reset == "async" { "" } else { error("reset must be `async` or `sync`, not `" + reset + "`") }
 
 # List available recipes.
 default:
@@ -19,8 +23,8 @@ lint:
     set -euo pipefail
     tops=$(just _syn-tops | sed 's/^/--top /')
     astli fmt --check
-    astli lint --tests $tops
-    astli check --tests $tops
+    astli lint {{defines}} --tests $tops
+    astli check {{defines}} --tests $tops
 
 # Build and run every test, or those a filter selects: `just test fifo`. Arguments go to
 # `astli test`, and those after `--` to every run, as in
@@ -32,10 +36,10 @@ test *args:
     args=("$@")
     for i in "${!args[@]}"; do
       if [ "${args[$i]}" = -- ]; then
-        exec astli test "${args[@]:0:$i}" -- +verilator+quiet "${args[@]:$((i + 1))}"
+        exec astli test {{defines}} "${args[@]:0:$i}" -- +verilator+quiet "${args[@]:$((i + 1))}"
       fi
     done
-    exec astli test "$@" -- +verilator+quiet
+    exec astli test {{defines}} "$@" -- +verilator+quiet
 
 # Synthesize every top in `syn/` without the checks, with `syn/synth.ys`: it fails on latches,
 # logic loops and multiply driven nets. Logs go to `.astli/synth/`.
@@ -46,7 +50,7 @@ synth:
     mkdir -p "$out"
     rc=0
     for top in $(just _syn-tops); do
-      astli files -q --no-features --top "$top" > "$out/$top.f" &&
+      astli files -q --no-features {{defines}} --top "$top" > "$out/$top.f" &&
         {{yosys}} -q -l "$out/$top.log" -p "read_slang -f $out/$top.f --top $top; script syn/synth.ys" > /dev/null
       if [ $? -eq 0 ]; then echo "ok    $top"; else echo "FAIL  $top (see $out/$top.log)"; rc=1; fi
     done
@@ -68,7 +72,7 @@ formal filter="":
     fi
     # Every harness, `formal/fv_<name>.sv`, is a top.
     tops=$(for f in formal/fv_*.sv; do basename "$f" .sv; done | sed 's/^/--top /')
-    astli files -q --no-features $tops > "$out/formal.f" || exit 1
+    astli files -q --no-features {{defines}} $tops > "$out/formal.f" || exit 1
     tasks=$(sed -n '/^\[tasks\]/,/^\[/{/^[a-z]/s/ .*//p;}' formal/chlotzli.sby | grep -F -- "{{filter}}")
     if [ -z "$tasks" ]; then echo "no task matches '{{filter}}'"; exit 1; fi
     for task in $tasks; do rm -rf "$out/chlotzli_$task"; done

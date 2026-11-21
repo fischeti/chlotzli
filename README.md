@@ -24,7 +24,9 @@ A library of small, reusable SystemVerilog RTL cells.
   file. Every clocked stream cell checks that each stream it takes in keeps `valid` and its item
   until `ready`. Properties are boolean, checked at every clock edge: an implication is
   `!(a) || (b)`, as the proofs' yosys frontend takes no `|->`.
-- Clocks are `clk_i`, active-low asynchronous resets are `rst_ni`.
+- Clocks are `clk_i`, active-low resets are `rst_ni`: asynchronous by default, synchronous with
+  `CHL_SYNC_RESET` (see Use). `chl_sync`, and with it `chl_rst_sync`, resets asynchronously either
+  way, with `` `CHL_FF_ARST ``.
 
 ## Cells
 
@@ -117,6 +119,15 @@ simulation, give your package a feature that turns it on:
 sim = { dependencies = ["chlotzli/checks"] }
 ```
 
+The cells reset asynchronously. For synchronous resets, define `CHL_SYNC_RESET` in every top that
+uses them, as astli takes defines from a top's table or `-D`; the clock must then run during reset.
+`chl_sync` and `chl_rst_sync` stay asynchronous, as they must reset without a clock.
+
+```toml
+[top.my_soc]
+defines = { CHL_SYNC_RESET = "1" }
+```
+
 A package's own features are on by default when you work in it, so pass `--no-features` where the
 checks must stay out, such as the file list for synthesis. Without astli, add `checks/` to the
 simulation file list only.
@@ -172,6 +183,7 @@ just test --exact 'tb_chl_fifo[Depth=8]' --nocapture -- +foo  # one point, its o
 just synth       # synthesize every cell from syn/, without the checks
 just formal      # prove every harness in formal/
 just formal fifo # only the proofs whose task name contains `fifo`
+just reset=sync test  # any of these with synchronous resets, or with CHL_RESET=sync
 ```
 
 Each cell has one test in `test/`, `tb_<cell>`, a module marked `(* astli_test *)` that `astli test`
