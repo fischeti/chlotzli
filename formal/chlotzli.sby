@@ -37,6 +37,17 @@ ctx_c3              ctx   seq
 ctx_c4              ctx   seq
 ctx_c8              ctx   seq
 ctx_c3_cov          ctx   cov
+clink_f0r0_c2       clink seq
+clink_f0r0_c1       clink seq
+clink_f2r3_c7       clink seq
+clink_f2r3_c6       clink seq
+clink_f2r3_c1       clink seq
+clink_f4r1_c7       clink seq
+clink_f4r1_c6       clink seq
+clink_f4r1_c1       clink seq
+clink_f2r3_c7_cov   clink cov
+clink_f2r3_c6_cov   clink cov
+clink_f2r3_c1_cov   clink cov
 
 [options]
 comb: mode prove
@@ -82,6 +93,17 @@ ctx_c3:              read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits
 ctx_c4:              read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits=4
 ctx_c8:              read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits=8
 ctx_c3_cov:          read_slang -f formal.f --top fv_chl_credit_tx -G NumCredits=3
+clink_f0r0_c2:       read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=0 -G RetStages=0 -G NumCredits=2
+clink_f0r0_c1:       read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=0 -G RetStages=0 -G NumCredits=1
+clink_f2r3_c7:       read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=2 -G RetStages=3 -G NumCredits=7
+clink_f2r3_c6:       read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=2 -G RetStages=3 -G NumCredits=6
+clink_f2r3_c1:       read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=2 -G RetStages=3 -G NumCredits=1
+clink_f4r1_c7:       read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=4 -G RetStages=1 -G NumCredits=7
+clink_f4r1_c6:       read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=4 -G RetStages=1 -G NumCredits=6
+clink_f4r1_c1:       read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=4 -G RetStages=1 -G NumCredits=1
+clink_f2r3_c7_cov:   read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=2 -G RetStages=3 -G NumCredits=7
+clink_f2r3_c6_cov:   read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=2 -G RetStages=3 -G NumCredits=6
+clink_f2r3_c1_cov:   read_slang -f formal.f --top fv_chl_credit_link -G FwdStages=2 -G RetStages=3 -G NumCredits=1
 prep
 # An out-of-range read of a memory, such as the FIFO's ring at a pointer past `Depth - 1` that it
 # never reaches, leaves an undriven net, which would become a free input without a name; sby's
