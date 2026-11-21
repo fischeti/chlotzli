@@ -68,11 +68,7 @@ module fv_chl_rob #(
     .data_o       (data)
   );
 
-  // Every trace starts in reset; `start_q` marks its first cycle. A proof takes the initial value
-  // as the state the trace starts in, which only this register needs.
-  (* astli_allow = "variable-initializer" *) logic start_q = 1'b1;
-  always_ff @(posedge clk_i) start_q <= 1'b0;
-  `CHL_ASSUME(reset_first, !start_q || !rst_ni, "the trace does not start in reset", clk_i, 1'b1)
+  `CHL_ASSUME_RESET_FIRST()
 
   // The model: entry 0 is the oldest. `with_alloc` adds the entry allocated in this cycle, which a
   // port may write at once; `written` then takes this cycle's writes, and `model_d` the release.

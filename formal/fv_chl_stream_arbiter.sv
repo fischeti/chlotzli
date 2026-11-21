@@ -58,11 +58,7 @@ module fv_chl_stream_arbiter #(
     .idx_o  (idx)
   );
 
-  // Every trace starts in reset; `start_q` marks its first cycle. A proof takes the initial value
-  // as the state the trace starts in, which only this register needs.
-  (* astli_allow = "variable-initializer" *) logic start_q = 1'b1;
-  always_ff @(posedge clk_i) start_q <= 1'b0;
-  `CHL_ASSUME(reset_first, !start_q || !rst_ni, "the trace does not start in reset", clk_i, 1'b1)
+  `CHL_ASSUME_RESET_FIRST()
 
   for (genvar i = 0; i < NumIn; i++) begin : gen_in
     `CHL_ASSUME_STREAM(in, valid_i[i], ready[i], data_i[i])

@@ -6,7 +6,8 @@
 // `CHL_STATIC_ASSERT` belongs in the cells: it checks parameters, in synthesis too. The run-time
 // checks (`CHL_ASSERT`, `CHL_ASSERT_STREAM`) belong in the checker modules under `checks/`, which
 // are bound into the cells and come only with the package's `checks` feature, never in the RTL.
-// The formal harnesses under `formal/` add `CHL_ASSUME`, `CHL_ASSUME_STREAM` and `CHL_COVER`.
+// The formal harnesses under `formal/` add `CHL_ASSUME`, `CHL_ASSUME_STREAM`,
+// `CHL_ASSUME_RESET_FIRST` and `CHL_COVER`.
 //
 // Run-time properties are boolean expressions, checked at every rising clock edge: write an
 // implication as `!(a) || (b)`, and compare with a registered copy rather than `$past`. The yosys
@@ -37,6 +38,17 @@
 `define CHL_ASSUME(__name, __prop, __msg, __clk = clk_i, __rst_n = rst_ni)                 \
   assume_``__name : assume property (@(posedge (__clk)) disable iff (!(__rst_n)) (__prop)) \
   else $error("%s", __msg);
+
+// Assumption for a formal harness: every trace starts in reset, so `__rst_n` is low in its first
+// cycle; afterwards it may rise and fall at will. A proof takes a register's initial value as the
+// state the trace starts in, and the register `chl_assume_reset_first_q` this declares is the only
+// one that needs one: it marks the first cycle. Use it once per harness; the assumption is named
+// `assume_reset_first`.
+`define CHL_ASSUME_RESET_FIRST(__clk = clk_i, __rst_n = rst_ni)                     \
+  (* astli_allow = "variable-initializer" *) logic chl_assume_reset_first_q = 1'b1; \
+  always_ff @(posedge (__clk)) chl_assume_reset_first_q <= 1'b0;                    \
+  `CHL_ASSUME(reset_first, !chl_assume_reset_first_q || !(__rst_n),                 \
+              "the trace does not start in reset", __clk, 1'b1)
 
 // Cover point, for a formal harness: the proof shows a trace in which the boolean `__prop` holds
 // at a rising edge of `__clk` out of reset, or fails if none exists. Named `cover_<__name>`.
