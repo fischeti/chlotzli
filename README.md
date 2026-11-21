@@ -111,13 +111,31 @@ needs a module there of the chlotzli name that instantiates it.
 chlotzli = { git = "https://github.com/fischeti/chlotzli.git" }
 ```
 
-The run-time checks come with the `checks` feature, which is off for dependents. To have them in
-simulation, give your package a feature that turns it on:
+Two parts are features, off unless a dependent turns them on: `checks`, the run-time checks bound
+into the cells, and `vip`, the testbench pieces below. Both are for simulation only. To have them
+in every run, turn them on with the dependency:
 
 ```toml
-[features]
-sim = { dependencies = ["chlotzli/checks"] }
+[dependencies]
+chlotzli = { git = "https://github.com/fischeti/chlotzli.git", features = ["checks", "vip"] }
 ```
+
+To keep them out of the runs that must not have them, such as synthesis, turn them on from a
+feature of your own instead, and leave the dependency plain:
+
+```toml
+[dependencies]
+chlotzli = { git = "https://github.com/fischeti/chlotzli.git" }
+
+[features]
+sim = { dependencies = ["chlotzli/checks", "chlotzli/vip"] }
+```
+
+A package's own features are on by default when you work in it, so pass `--no-features` where
+they must stay out, such as the file list for synthesis. A package cannot name chlotzli in both
+`[dependencies]` and `[dev-dependencies]`, so one that uses the cells takes the testbench pieces in
+one of these two ways too. Without astli, add `checks/` and `vip/` to the simulation file list
+only.
 
 The cells reset asynchronously. For synchronous resets, define `CHL_SYNC_RESET` in every top that
 uses them, as astli takes defines from a top's table or `-D`; the clock must then run during reset.
@@ -128,17 +146,9 @@ uses them, as astli takes defines from a top's table or `-D`; the clock must the
 defines = { CHL_SYNC_RESET = "1" }
 ```
 
-A package's own features are on by default when you work in it, so pass `--no-features` where the
-checks must stay out, such as the file list for synthesis. Without astli, add `checks/` to the
-simulation file list only.
+### Testbench pieces
 
-For your own testbenches, the `vip` feature brings the pieces chlotzli's tests are built from, in
-`vip/`. They are for simulation only and off for dependents too; turn them on as the checks:
-
-```toml
-[features]
-sim = { dependencies = ["chlotzli/checks", "chlotzli/vip"] }
-```
+The `vip` feature brings the pieces chlotzli's own tests are built from, in `vip/`:
 
 | Piece | Description |
 |---|---|
