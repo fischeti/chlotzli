@@ -59,11 +59,12 @@
 // `__kind` is `ASSERT` or `ASSUME`.
 `define CHL_STREAM_RULE_(__kind, __name, __valid, __ready, __data, __clk, __rst_n)    \
   logic [$bits(__data)-1:0] chl_assert_``__name``_bits, chl_assert_``__name``_bits_q; \
-  logic chl_assert_``__name``_waited_q;                                               \
-  assign chl_assert_``__name``_bits = {>>{__data}};                                   \
+  logic chl_assert_``__name``_waited, chl_assert_``__name``_waited_q;                 \
+  assign chl_assert_``__name``_bits   = {>>{__data}};                                 \
+  assign chl_assert_``__name``_waited = (__valid) && !(__ready);                      \
   always_ff @(posedge (__clk)) begin                                                  \
     chl_assert_``__name``_bits_q   <= chl_assert_``__name``_bits;                     \
-    chl_assert_``__name``_waited_q <= (__valid) && !(__ready);                        \
+    chl_assert_``__name``_waited_q <= chl_assert_``__name``_waited;                   \
   end                                                                                 \
   `CHL_``__kind(__name``_valid_held, !chl_assert_``__name``_waited_q || (__valid),    \
               `"__name: valid dropped before the item was taken`", __clk, __rst_n)    \

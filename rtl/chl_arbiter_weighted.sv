@@ -37,6 +37,8 @@ module chl_arbiter_weighted #(
   localparam int unsigned IdxWidth = chl_pkg::idx_width(NumReq);
 
   typedef logic [IdxWidth-1:0] idx_t;
+  // The last winner out of reset: the highest index, so input 0 comes first.
+  localparam idx_t LastIdx = idx_t'(NumReq - 1);
   typedef logic [WeightWidth-1:0] weight_t;
 
   `CHL_STATIC_ASSERT(num_req, NumReq >= 1, "NumReq must be at least 1")
@@ -114,7 +116,7 @@ module chl_arbiter_weighted #(
     end
   end
 
-  `CHL_FF(last_q, last_d, idx_t'(NumReq - 1))
+  `CHL_FF(last_q, last_d, LastIdx)
   `CHL_FF(used_q, used_d, '0)
   `CHL_FF(more_q, more_d, 1'b0)
   `CHL_FF(hold_q, hold_d, 1'b0)

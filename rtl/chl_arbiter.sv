@@ -36,6 +36,8 @@ module chl_arbiter #(
   localparam int unsigned IdxWidth = chl_pkg::idx_width(NumReq);
 
   typedef logic [IdxWidth-1:0] idx_t;
+  // The last winner out of reset: the highest index, so input 0 comes first.
+  localparam idx_t LastIdx = idx_t'(NumReq - 1);
 
   `CHL_STATIC_ASSERT(num_req, NumReq >= 1, "NumReq must be at least 1")
 
@@ -84,7 +86,7 @@ module chl_arbiter #(
       assign pick_idx = above_found ? above_idx : first_idx;
       assign last_d   = accept ? idx_o : last_q;
 
-      `CHL_FF(last_q, last_d, idx_t'(NumReq - 1))
+      `CHL_FF(last_q, last_d, LastIdx)
     end
 
     default: begin : gen_invalid_policy

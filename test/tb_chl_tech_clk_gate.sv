@@ -64,7 +64,7 @@ module tb_chl_tech_clk_gate;
         $fatal(1, "clk_o %0b in the high phase at %0t, expected %0b", clk_gated, $time, enabled);
       end
       #(HalfPeriod);
-      if (clk_gated != 1'b0) begin
+      if (clk_gated) begin
         $fatal(1, "clk_o %0b in the low phase at %0t, expected 0", clk_gated, $time);
       end
     end

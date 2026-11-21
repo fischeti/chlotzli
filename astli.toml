@@ -13,7 +13,8 @@ vip = { sources = ["vip/**"] }
 
 [lint]
 deny = ["suspicious", "lowrisc", "restriction"]
-allow = ["explicit-begin"]
+# Asynchronous active-low resets are the convention here, `rst_ni`.
+allow = ["explicit-begin", "forbid-async-reset"]
 
 # A default time unit for the modules without one, the cells and tests here. Verilator's own
 # default is 1 ns already, but it warns about every such module next to the ones in `vip/` that
