@@ -14,13 +14,28 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Colour in the log, which GitHub shows, though the output is no terminal.
+env:
+  CLICOLOR_FORCE: "1"
+  JUST_COLOR: always
+
 # Every action runs at the commit `actions.lock` records; `gh actions-lock` updates it after a
 # change to a `uses:` line, and Dependabot with every version update.
 jobs:
-  # One job: lint and simulation share the setup, and the private repo pays per minute.
+  # One job per reset style, each with lint and simulation in it, as they share the setup. A test
+  # point's builds of the two styles share a build directory, so in one job each style's run would
+  # rebuild what the other's replaced; apart, each job's cache keeps its own.
   ci:
+    name: ci (${{ matrix.reset }} reset)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        reset: [async, sync]
+    env:
+      # The justfile's `reset`, for every recipe.
+      CHL_RESET: ${{ matrix.reset }}
     steps:
       - uses: actions/checkout@v7.0.1
       # Installs the astli release of the action's version; keep it in step with the one used
@@ -29,6 +44,7 @@ jobs:
       - uses: fischeti/astli-action@v0.6.1
         with:
           build-cache: true
+          build-cache-key: ${{ matrix.reset }}
       - uses: extractions/setup-just@v4.0.0
       # Prebuilt binary; keep the version in step with the one used locally.
       - uses: veryl-lang/setup-verilator@v2.1.0
@@ -36,5 +52,3 @@ jobs:
           version: 5.054
       - run: just lint
       - run: just test
-      # The same tests with the cells resetting synchronously.
-      - run: just reset=sync test
