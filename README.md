@@ -218,14 +218,19 @@ just flist
 ```
 
 Commits run the hooks in `.pre-commit-config.yaml` (formatting, lint, design check, SPDX
-headers, typos, and a [conventional commit](https://www.conventionalcommits.org/) message), and a
-push runs `just synth` when `rtl/`, `tech/`, `syn/`, `include/` or `astli.toml` changed. Install
+headers, typos, the workflows' lint and actions lockfile, and a
+[conventional commit](https://www.conventionalcommits.org/) message), and a push runs `just synth` when `rtl/`, `tech/`, `syn/`, `include/` or `astli.toml` changed. Install
 them once with [prek](https://github.com/j178/prek) or pre-commit, and again after the hook types
 change:
 
 ```sh
 prek install
+gh extension install github/gh-actions-lock
 ```
+
+CI runs every action at the commit `.github/workflows/actions.lock` records. After changing a
+`uses:` line, run `gh actions-lock` to update it; Dependabot's updates of the actions do so
+themselves, as they update the hooks' `rev`s in `.pre-commit-config.yaml`.
 
 ## License
 

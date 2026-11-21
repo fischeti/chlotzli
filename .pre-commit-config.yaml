@@ -47,6 +47,14 @@ repos:
         pass_filenames: false
         files: (^(rtl|tech|syn|include)/|^astli\.toml$)
         stages: [pre-push]
+      # Every workflow's actions are in the lockfile; offline, so it checks coverage, not that the
+      # recorded commits still match their tags. Needs `gh extension install github/gh-actions-lock`.
+      - id: actions-lock
+        name: gh actions-lock --verify-local
+        entry: gh actions-lock --verify-local
+        language: system
+        pass_filenames: false
+        files: ^\.github/workflows/
       - id: spdx-header
         name: SPDX license header
         entry: >-
