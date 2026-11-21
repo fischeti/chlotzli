@@ -33,6 +33,9 @@ module chl_tb_stream_source #(
   /// Items taken so far.
   output int unsigned count_o
 );
+  timeunit 1ns;
+  timeprecision 1ps;
+
   initial begin
     logic accepted;
     count_o = 0;

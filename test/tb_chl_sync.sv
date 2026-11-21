@@ -16,10 +16,10 @@ module tb_chl_sync;
 
   logic clk, done;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no()
+  );
 
   logic rst_n, d, q;
 

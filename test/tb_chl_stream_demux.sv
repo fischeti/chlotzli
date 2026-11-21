@@ -15,16 +15,10 @@ module tb_chl_stream_demux;
 
   logic clk, rst_n, done;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
-
-  initial begin
-    rst_n = 1'b0;
-    repeat (2) @(posedge clk);
-    rst_n = 1'b1;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
   localparam int unsigned IdxWidth = chl_pkg::idx_width(NumOut);
   localparam int unsigned NumSels  = 2 ** IdxWidth;

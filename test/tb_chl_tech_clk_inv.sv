@@ -10,10 +10,10 @@ module tb_chl_tech_clk_inv;
 
   logic clk, clk_out;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no()
+  );
 
   chl_tech_clk_inv i_dut (
     .clk_i(clk),

@@ -12,15 +12,19 @@ module tb_chl_tech_clk_mux2;
   // The clocks change on even times only, `sel` and the checks on odd times.
   logic clk0, clk1, sel, clk_muxed;
 
-  initial begin
-    clk0 = 1'b0;
-    forever #10 clk0 = ~clk0;
-  end
+  chl_tb_clk_rst #(
+    .HalfPeriod(10)
+  ) i_clk0 (
+    .clk_o (clk0),
+    .rst_no()
+  );
 
-  initial begin
-    clk1 = 1'b0;
-    forever #14 clk1 = ~clk1;
-  end
+  chl_tb_clk_rst #(
+    .HalfPeriod(14)
+  ) i_clk1 (
+    .clk_o (clk1),
+    .rst_no()
+  );
 
   chl_tech_clk_mux2 i_dut (
     .clk0_i(clk0),

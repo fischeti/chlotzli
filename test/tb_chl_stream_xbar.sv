@@ -58,16 +58,13 @@ module tb_chl_stream_xbar;
 
   logic clk, rst_n, done;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
+  chl_tb_clk_rst #(
+    .MaxCycles(MaxCycles)
+  ) i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
-  initial begin
-    rst_n = 1'b0;
-    repeat (2) @(posedge clk);
-    rst_n = 1'b1;
-  end
   localparam int unsigned InIdxWidth  = chl_pkg::idx_width(NumIn);
   localparam int unsigned OutIdxWidth = chl_pkg::idx_width(NumOut);
   localparam int unsigned NumSels     = 2 ** OutIdxWidth;
@@ -229,10 +226,5 @@ module tb_chl_stream_xbar;
   initial begin
     wait (done);
     $finish;
-  end
-
-  initial begin
-    repeat (MaxCycles) @(posedge clk);
-    $fatal(1, "still running after %0d cycles", MaxCycles);
   end
 endmodule

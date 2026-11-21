@@ -62,16 +62,13 @@ module tb_chl_credit;
 
   logic clk, rst_n, done;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
+  chl_tb_clk_rst #(
+    .MaxCycles(MaxCycles)
+  ) i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
-  initial begin
-    rst_n = 1'b0;
-    repeat (2) @(posedge clk);
-    rst_n = 1'b1;
-  end
   localparam int unsigned PerTrip = (NumCredits < RoundTrip) ? NumCredits : RoundTrip;
 
   typedef logic [15:0] item_t;
@@ -197,10 +194,5 @@ module tb_chl_credit;
   initial begin
     wait (done);
     $finish;
-  end
-
-  initial begin
-    repeat (MaxCycles) @(posedge clk);
-    $fatal(1, "still running after %0d cycles", MaxCycles);
   end
 endmodule

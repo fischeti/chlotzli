@@ -29,16 +29,10 @@ module tb_chl_lfsr;
 
   logic clk, rst_n, done;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
-
-  initial begin
-    rst_n = 1'b0;
-    repeat (2) @(posedge clk);
-    rst_n = 1'b1;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
   typedef logic [Width-1:0] state_t;
 

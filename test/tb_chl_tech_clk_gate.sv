@@ -15,10 +15,12 @@ module tb_chl_tech_clk_gate;
 
   logic clk, done;
 
-  initial begin
-    clk = 1'b0;
-    forever #(HalfPeriod) clk = ~clk;
-  end
+  chl_tb_clk_rst #(
+    .HalfPeriod(HalfPeriod)
+  ) i_clk_rst (
+    .clk_o (clk),
+    .rst_no()
+  );
 
   logic en, test_en, clk_gated;
 

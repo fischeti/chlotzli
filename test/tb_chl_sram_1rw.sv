@@ -73,10 +73,10 @@ module tb_chl_sram_1rw;
 
   logic clk, rst_n;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
   logic  req, we, rvalid, ecc_single, ecc_double;
   addr_t addr;
@@ -136,10 +136,8 @@ module tb_chl_sram_1rw;
     foreach (written[i]) written[i] = '0;
     foreach (flips[i, j]) flips[i][j] = 0;
     last = '{due: 0, data: '0, known: '0, flags_known: !HasEcc, err_single: 1'b0, err_double: 1'b0};
-    req   = 1'b0;
-    rst_n = 1'b0;
-    repeat (2) @(negedge clk);
-    rst_n = 1'b1;
+    req  = 1'b0;
+    @(posedge rst_n);
     for (int unsigned n = 0; n < NumCycles; n++) begin
       if (rvalid != ((pending.size() != 0) && (pending[0].due == cycle))) begin
         $fatal(1, "rvalid_o %0b in cycle %0d", rvalid, cycle);

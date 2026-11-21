@@ -83,31 +83,27 @@ module tb_chl_cdc_fifo;
     .dst_count_o(dst_count)
   );
 
-  initial begin
-    src_clk = 1'b0;
-    forever #(SrcHalf) src_clk = ~src_clk;
-  end
+  // Both resets start together and hold for `ResetTime` at least, rounded up to whole cycles of
+  // their own clock, so each side sees several edges of the other in reset. The destination clock
+  // starts 3 later, so the edges never meet.
+  localparam int unsigned ResetTime = 4 * (SrcHalf + DstHalf);
 
-  initial begin
-    dst_clk = 1'b0;
-    #3;
-    forever #(DstHalf) dst_clk = ~dst_clk;
-  end
+  chl_tb_clk_rst #(
+    .HalfPeriod (SrcHalf),
+    .ResetCycles((ResetTime + 2 * SrcHalf - 1) / (2 * SrcHalf))
+  ) i_src_clk_rst (
+    .clk_o (src_clk),
+    .rst_no(src_rst_n)
+  );
 
-  // Both resets start together; each side leaves reset on its own clock.
-  initial begin
-    src_rst_n = 1'b0;
-    #(4 * (SrcHalf + DstHalf));
-    @(negedge src_clk);
-    src_rst_n = 1'b1;
-  end
-
-  initial begin
-    dst_rst_n = 1'b0;
-    #(4 * (SrcHalf + DstHalf));
-    @(negedge dst_clk);
-    dst_rst_n = 1'b1;
-  end
+  chl_tb_clk_rst #(
+    .HalfPeriod (DstHalf),
+    .Offset     (3),
+    .ResetCycles((ResetTime + 2 * DstHalf - 1) / (2 * DstHalf))
+  ) i_dst_clk_rst (
+    .clk_o (dst_clk),
+    .rst_no(dst_rst_n)
+  );
 
   // Source: numbered items, with random gaps.
   int unsigned sent;

@@ -47,10 +47,10 @@ module tb_chl_rob;
 
   logic clk, rst_n;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
   logic             alloc_valid, alloc_ready, valid, ready;
   idx_t             alloc_idx;
@@ -94,9 +94,7 @@ module tb_chl_rob;
     alloc_valid = 1'b0;
     wr_valid    = '0;
     ready       = 1'b0;
-    rst_n       = 1'b0;
-    repeat (2) @(negedge clk);
-    rst_n = 1'b1;
+    @(posedge rst_n);
     for (int unsigned n = 0; n < NumCycles; n++) begin
       if (alloc_ready != (order.size() < Depth)) begin
         $fatal(1, "alloc_ready_o %0b with %0d slots allocated", alloc_ready, order.size());

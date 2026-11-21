@@ -47,10 +47,10 @@ module tb_chl_tech_sram_1rw;
 
   logic clk;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no()
+  );
 
   logic req, we;
   logic [AddrWidth-1:0] addr;

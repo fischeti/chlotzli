@@ -131,8 +131,18 @@ sim = { dependencies = ["chlotzli/checks", "chlotzli/vip"] }
 
 | Piece | Description |
 |---|---|
+| `chl_tb_clk_rst` | A free-running clock of `HalfPeriod` nanoseconds per edge, starting after `Offset` nanoseconds, and an active-low reset that rises at the falling edge after `ResetCycles` rising edges. With `MaxCycles` above 0, fails a simulation that runs longer. |
 | `chl_tb_stream_source` | Offers `NumItems` items of any `data_t` on a valid/ready stream, with random gaps, `valid_percent_i` in 100 per cycle where one is due, and keeps to the valid/ready rule. Samples at the rising edge and drives at the falling edge; `count_o` counts the items taken, so `data_i` can number them. |
 | `chl_tb_stream_sink` | Random back-pressure on a valid/ready stream: ready with a chance of `ready_percent_i` in 100 per cycle, with a count of the items taken. Checks nothing; put `` `CHL_ASSERT_STREAM `` next to it for the valid/ready rule. |
+
+The pieces have their own time unit, 1 ns with a precision of 1 ps, so their times mean the same in
+any test. Verilator flags modules without one next to them (`TIMESCALEMOD`), which stops the build
+unless warnings are not fatal. Give those modules a default, as this package does in its profiles:
+
+```toml
+[profile.dev.verilator]
+args = ["--timescale", "1ns/1ps"]
+```
 
 ## Development
 

@@ -22,6 +22,9 @@ module chl_tb_stream_sink (
   /// Items taken so far.
   output int unsigned count_o
 );
+  timeunit 1ns;
+  timeprecision 1ps;
+
   initial begin
     count_o = 0;
     ready_o = 1'b0;

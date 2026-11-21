@@ -13,16 +13,10 @@ module tb_chl_stream_join;
 
   logic clk, rst_n, done;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
-
-  initial begin
-    rst_n = 1'b0;
-    repeat (2) @(posedge clk);
-    rst_n = 1'b1;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
   logic [NumIn-1:0] in_valid, in_ready;
   logic             out_valid, out_ready;

@@ -15,3 +15,12 @@ vip = { sources = ["vip/**"] }
 [lint]
 deny = ["suspicious", "lowrisc", "restriction"]
 allow = ["explicit-begin"]
+
+# Modules without a time unit of their own, the cells and tests here, get 1 ns, as `vip/` has: so
+# `#1` in a test and a period set on `chl_tb_clk_rst` mean the same, and Verilator does not flag
+# the mix (TIMESCALEMOD).
+[profile.dev.verilator]
+args = ["--timescale", "1ns/1ps"]
+
+[profile.release.verilator]
+args = ["--timescale", "1ns/1ps"]

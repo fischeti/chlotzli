@@ -19,16 +19,10 @@ module tb_chl_fifo;
 
   logic clk, rst_n, done;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
-
-  initial begin
-    rst_n = 1'b0;
-    repeat (2) @(posedge clk);
-    rst_n = 1'b1;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
   typedef logic [15:0] data_t;
   typedef logic [chl_pkg::count_width(Depth)-1:0] count_t;

@@ -47,16 +47,11 @@ module tb_chl_stream_arbiter_equiv;
   // The inputs break the valid/ready rule on purpose: switch the cells' checks off.
   initial $assertoff;
 
-  initial begin
-    clk = 1'b0;
-    forever #5 clk = ~clk;
-  end
+  chl_tb_clk_rst i_clk_rst (
+    .clk_o (clk),
+    .rst_no(rst_n)
+  );
 
-  initial begin
-    rst_n = 1'b0;
-    repeat (2) @(posedge clk);
-    rst_n = 1'b1;
-  end
   localparam int unsigned IdxWidth = chl_pkg::idx_width(NumIn);
 
   typedef logic [IdxWidth-1:0] idx_t;
