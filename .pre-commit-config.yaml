@@ -29,13 +29,13 @@ repos:
       # Lint and check need the whole package: includes, the package and the other modules.
       - id: astli-lint
         name: astli lint
-        entry: astli lint -q
+        entry: astli lint -q --features checks
         language: system
         pass_filenames: false
         files: (\.(sv|svh|v|vh)$|^astli\.toml$)
       - id: astli-check
         name: astli check
-        entry: astli check -q
+        entry: astli check -q --features checks
         language: system
         pass_filenames: false
         files: (\.(sv|svh|v|vh)$|^astli\.toml$)

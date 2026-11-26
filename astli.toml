@@ -2,7 +2,9 @@
 name = "chlotzli"
 include-dirs = ["include"]
 dev = ["test/**", "syn/**", "formal/**"]
-dev-features = ["checks", "vip"]
+# On in every run of this package, `--no-features` or not; `checks` is not, so `just synth` and
+# `just formal` leave it out and the recipes that want it name it.
+dev-features = ["vip"]
 
 # Simulation checks, bound into the cells; never needed for synthesis. A dependent turns them on
 # with a feature of its own, e.g. `sim = { dependencies = ["chlotzli/checks"] }`.

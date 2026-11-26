@@ -6,6 +6,8 @@ sby := env("CHL_SBY", "sby")
 # Reset style of the cells: `async` (the default) or `sync`, which defines `CHL_SYNC_RESET`. Every
 # recipe below that builds the cells takes it, as in `just reset=sync test`, or from `CHL_RESET`.
 reset := env("CHL_RESET", "async")
+# The simulation checks, for the recipes that build with them: `lint` and `test`.
+checks := "--features checks"
 defines := if reset == "sync" { "-D CHL_SYNC_RESET" } else if reset == "async" { "" } else { error("reset must be `async` or `sync`, not `" + reset + "`") }
 
 # List available recipes.
@@ -23,8 +25,8 @@ lint:
     set -euo pipefail
     tops=$(just _syn-tops | sed 's/^/--top /')
     astli fmt --check
-    astli lint {{defines}} --tests $tops
-    astli check {{defines}} --tests $tops
+    astli lint {{defines}} {{checks}} --tests $tops
+    astli check {{defines}} {{checks}} --tests $tops
 
 # Build and run every test, or those a filter selects: `just test fifo`. Arguments go to
 # `astli test`, and those after `--` to every run, as in
@@ -36,10 +38,10 @@ test *args:
     args=("$@")
     for i in "${!args[@]}"; do
       if [ "${args[$i]}" = -- ]; then
-        exec astli test {{defines}} "${args[@]:0:$i}" -- +verilator+quiet "${args[@]:$((i + 1))}"
+        exec astli test {{defines}} {{checks}} "${args[@]:0:$i}" -- +verilator+quiet "${args[@]:$((i + 1))}"
       fi
     done
-    exec astli test {{defines}} "$@" -- +verilator+quiet
+    exec astli test {{defines}} {{checks}} "$@" -- +verilator+quiet
 
 # Synthesize every top in `syn/` without the checks, with `syn/synth.ys`: it fails on latches,
 # logic loops and multiply driven nets. Logs go to `.astli/synth/`.
