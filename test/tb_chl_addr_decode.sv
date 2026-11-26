@@ -175,7 +175,7 @@ module tb_chl_addr_decode;
       match_exp = match_ref(addr);
       idx_exp   = idx_ref(addr);
       #1;
-      if (match !== match_exp || hit !== (|match_exp) || idx !== idx_exp) begin
+      if ((match !== match_exp) || (hit !== (|match_exp)) || (idx !== idx_exp)) begin
         $fatal(1, "%s: addr %h: hit %b match %b idx %0d, expected hit %b match %b idx %0d",
                Config.name(), addr, hit, match, idx, |match_exp, match_exp, idx_exp);
       end

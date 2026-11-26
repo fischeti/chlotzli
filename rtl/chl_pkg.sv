@@ -193,7 +193,7 @@ package chl_pkg;
   function automatic int unsigned sram_code_width(
     int unsigned data_width,
     int unsigned byte_width,
-    sram_ecc_e ecc
+    sram_ecc_e   ecc
   );
     return (data_width / byte_width) *
            ((ecc == SramEccSecded) ? ecc_code_width(byte_width) : byte_width);
