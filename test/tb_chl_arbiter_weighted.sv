@@ -87,7 +87,7 @@ module tb_chl_arbiter_weighted;
 
   // A weight as the arbiter counts it.
   function automatic int unsigned effective(weight_t w);
-    return (w == '0) ? 1 : w;
+    return (w == '0) ? 1 : 32'(w);
   endfunction
 
   // Requesters, weights and sink, driven at the falling edge. Requests come often, so turns of
