@@ -1,7 +1,0 @@
-{
-  "index": [
-    { "dirs": ["rtl", "include", "test"] }
-  ],
-  "build": ".slang/chlotzli.f",
-  "buildRelativePaths": false
-}

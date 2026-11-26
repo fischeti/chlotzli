@@ -87,10 +87,6 @@ formal filter="":
     if [ "$rc" -eq 0 ]; then echo "=== formal: PASS ==="; else echo "=== formal: FAIL ==="; fi
     exit $rc
 
-# Write the file list for slang-server: every source, so cells no test reaches resolve too.
-flist:
-    astli files -q > .slang/chlotzli.f
-
 # The tops in `syn/`: the modules there that nothing instantiates.
 _syn-tops:
     @astli files -q --emit tops syn/*.sv

@@ -220,13 +220,6 @@ in `rtl/`, which sv-elab rejects; run-time checks belong in `checks/`. A latch t
 `chl_tech_clk_gate`, is an `always_latch` marked `(* chl_latch *)`. It is not part of CI; a
 pre-push hook runs it instead.
 
-For [slang-server](https://github.com/hudson-trading/slang-server), write its file list once,
-and again after adding files:
-
-```sh
-just flist
-```
-
 Commits run the hooks in `.pre-commit-config.yaml` (formatting, lint, design check, SPDX
 headers, typos, the workflows' lint and actions lockfile, and a
 [conventional commit](https://www.conventionalcommits.org/) message), and a push runs `just synth` when `rtl/`, `tech/`, `syn/`, `include/` or `astli.toml` changed. Install
