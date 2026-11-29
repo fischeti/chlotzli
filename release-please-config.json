@@ -4,7 +4,7 @@
   "include-component-in-tag": false,
   "bump-minor-pre-major": true,
   "initial-version": "0.1.0",
-  "pull-request-title-pattern": "chore: release ${version}",
+  "pull-request-title-pattern": "chore: release v${version}",
   "packages": {
     ".": {}
   }
