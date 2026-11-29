@@ -1,3 +1,6 @@
+# Copyright 2026 Tim Fischer
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
 # yosys for `just synth`; it needs `read_slang`. Set `CHL_YOSYS` to one that has it, such as
 # OSS CAD Suite's `bin/yosys`, or to `yosys -m slang` for a yosys with the yosys-slang plugin.
 yosys := env("CHL_YOSYS", "yosys")

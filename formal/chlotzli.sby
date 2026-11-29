@@ -1,3 +1,6 @@
+# Copyright 2026 Tim Fischer
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
 # Proofs for `just formal`: one task per harness, configuration and kind of proof, which its last
 # tag names. `comb` proves a combinational harness with two steps of SMT, so that a failure comes
 # with a trace; `seq` proves a clocked one with PDR, which finds the inductive invariants itself;

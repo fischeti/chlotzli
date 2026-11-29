@@ -220,11 +220,12 @@ in `rtl/`, which sv-elab rejects; run-time checks belong in `checks/`. A latch t
 `chl_tech_clk_gate`, is an `always_latch` marked `(* chl_latch *)`. It is not part of CI; a
 pre-push hook runs it instead.
 
-Commits run the hooks in `.pre-commit-config.yaml` (formatting, lint, design check, SPDX
-headers, typos, the workflows' lint and actions lockfile, and a
-[conventional commit](https://www.conventionalcommits.org/) message), and a push runs `just synth` when `rtl/`, `tech/`, `syn/`, `include/` or `astli.toml` changed. Install
-them once with [prek](https://github.com/j178/prek) or pre-commit, and again after the hook types
-change:
+Commits run the hooks in `.pre-commit-config.yaml` (formatting, lint, design check,
+[REUSE](https://reuse.software/) licensing, typos, the workflows' lint and actions lockfile, and a
+[conventional commit](https://www.conventionalcommits.org/) message), and a push runs `just synth`
+when `rtl/`, `tech/`, `syn/`, `include/` or `astli.toml` changed. CI runs the commit hooks again on
+every file, but for the astli ones, which `just lint` covers. Install them once with
+[prek](https://github.com/j178/prek) or pre-commit, and again after the hook types change:
 
 ```sh
 prek install
@@ -239,4 +240,5 @@ themselves, as they update the hooks' `rev`s in `.pre-commit-config.yaml`.
 
 Licensed under the [Solderpad Hardware License v2.1](https://solderpad.org/licenses/SHL-2.1/), a
 wraparound of the Apache License 2.0; you may instead use it under Apache-2.0. See
-[LICENSE](LICENSE).
+[LICENSE](LICENSE). The repository follows the [REUSE](https://reuse.software/) specification: every
+file states its copyright and license, and the license texts are in `LICENSES/`.

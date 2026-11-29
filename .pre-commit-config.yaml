@@ -1,10 +1,13 @@
+# Copyright 2026 Tim Fischer
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
 # Checks that need no simulation, so a commit stays fast: `just test` runs the tests. The
 # message is checked on its own, and synthesis runs before a push.
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 
-# LICENSE is kept verbatim as published, trailing whitespace included.
-exclude: ^LICENSE$
+# The license texts are kept verbatim as published, trailing whitespace included.
+exclude: ^LICENSES?(/|$)
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -55,14 +58,13 @@ repos:
         language: system
         pass_filenames: false
         files: ^\.github/workflows/
-      - id: spdx-header
-        name: SPDX license header
-        entry: >-
-          bash -c 'rc=0; for f in "$@"; do
-          grep -q "SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1" "$f" ||
-          { echo "$f: missing SPDX-License-Identifier header"; rc=1; }; done; exit $rc' --
-        language: system
-        files: \.(sv|svh|v|vh)$
+
+  # Every file has a copyright and license, in its header or in `REUSE.toml`, and every license
+  # named is in `LICENSES/`.
+  - repo: https://github.com/fsfe/reuse-tool
+    rev: v6.2.0
+    hooks:
+      - id: reuse
 
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12

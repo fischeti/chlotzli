@@ -7,6 +7,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'extractions/setup-just@v4.0.0'
         - 'fischeti/astli-action@v0.7.0'
+        - 'j178/prek-action@v3.1.1'
         - 'veryl-lang/setup-verilator@v2.1.0'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
@@ -38,6 +39,11 @@ dependencies:
         repo_id: 1433624769
         uses:
             - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+    'j178/prek-action@v3.1.1':
+        ref: 'v3.1.1'
+        commit: 'sha1-7b101f8338a08d2bd6fdb3625e4e7692428763a3'
+        owner_id: 10510431
+        repo_id: 1052387486
     'veryl-lang/setup-verilator@v2.1.0':
         ref: 'v2.1.0'
         commit: 'sha1-76aba8a3059d050453f35d4589e623ef60309089'

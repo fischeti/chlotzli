@@ -1,3 +1,6 @@
+# Copyright 2026 Tim Fischer
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
 name: CI
 
 on:
@@ -52,3 +55,18 @@ jobs:
           version: 5.054
       - run: just lint
       - run: just test
+
+  # The pre-commit hooks on every file, for commits made without them. The astli ones are skipped:
+  # `just lint` above runs the same with the tests and `syn/` tops. The pre-push and commit-msg
+  # hooks, synthesis and the message check, do not run here.
+  hooks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: gh extension install github/gh-actions-lock --pin v0.5.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: j178/prek-action@v3.1.1
+        env:
+          SKIP: astli-fmt,astli-lint,astli-check
