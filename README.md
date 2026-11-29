@@ -108,7 +108,7 @@ needs a module there of the chlotzli name that instantiates it.
 
 ```toml
 [dependencies]
-chlotzli = { git = "https://github.com/fischeti/chlotzli.git" }
+chlotzli = { git = "https://github.com/fischeti/chlotzli.git", version = "0.1.0" }
 ```
 
 Two parts are features, off unless a dependent turns them on: `checks`, the run-time checks bound
@@ -117,7 +117,7 @@ in every run, turn them on with the dependency:
 
 ```toml
 [dependencies]
-chlotzli = { git = "https://github.com/fischeti/chlotzli.git", features = ["checks", "vip"] }
+chlotzli = { git = "https://github.com/fischeti/chlotzli.git", version = "0.1.0", features = ["checks", "vip"] }
 ```
 
 To keep them out of the runs that must not have them, such as synthesis, turn them on from a
@@ -125,7 +125,7 @@ feature of your own instead, and leave the dependency plain:
 
 ```toml
 [dependencies]
-chlotzli = { git = "https://github.com/fischeti/chlotzli.git" }
+chlotzli = { git = "https://github.com/fischeti/chlotzli.git", version = "0.1.0" }
 
 [features]
 sim = { dependencies = ["chlotzli/checks", "chlotzli/vip"] }
