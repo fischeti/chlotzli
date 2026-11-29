@@ -106,6 +106,9 @@ needs a module there of the chlotzli name that instantiates it.
 
 ## Use
 
+<!-- Up to x-release-please-end, release-please sets every version to the next release's. -->
+<!-- x-release-please-start-version -->
+
 ```toml
 [dependencies]
 chlotzli = { git = "https://github.com/fischeti/chlotzli.git", version = "0.1.0" }
@@ -130,6 +133,8 @@ chlotzli = { git = "https://github.com/fischeti/chlotzli.git", version = "0.1.0"
 [features]
 sim = { dependencies = ["chlotzli/checks", "chlotzli/vip"] }
 ```
+
+<!-- x-release-please-end -->
 
 A package's own features are on by default when you work in it, so pass `--no-features` where
 they must stay out, such as the file list for synthesis. A package cannot name chlotzli in both
