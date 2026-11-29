@@ -28,8 +28,12 @@ jobs:
   # One job per reset style, each with lint and simulation in it, as they share the setup. A test
   # point's builds of the two styles share a build directory, so in one job each style's run would
   # rebuild what the other's replaced; apart, each job's cache keeps its own.
+  #
+  # Not on release-please's release pull requests, which change only the changelog and the
+  # manifest; the hooks below still check those.
   ci:
     name: ci (${{ matrix.reset }} reset)
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
