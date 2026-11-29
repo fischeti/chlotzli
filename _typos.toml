@@ -5,4 +5,8 @@
 
 [default]
 # SystemVerilog based literals such as `16'hace1` are numbers, not words; the hook would "fix" them.
-extend-ignore-re = ["[0-9]*'[sS]?[hH][0-9a-fA-F_xXzZ?]+\\b"]
+# The changelog links each entry to its commit, by a hash that may hold a "word" such as `ba`.
+extend-ignore-re = [
+  "[0-9]*'[sS]?[hH][0-9a-fA-F_xXzZ?]+\\b",
+  "\\[[0-9a-f]{7,40}\\]\\([^)]*/commit/[0-9a-f]{7,40}\\)",
+]
