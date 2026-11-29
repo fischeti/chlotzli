@@ -62,7 +62,7 @@ repos:
   # Every file has a copyright and license, in its header or in `REUSE.toml`, and every license
   # named is in `LICENSES/`.
   - repo: https://github.com/fsfe/reuse-tool
-    rev: v6.2.0
+    rev: v6.3.0
     hooks:
       - id: reuse
 
