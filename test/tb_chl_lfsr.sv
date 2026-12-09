@@ -39,7 +39,7 @@ module tb_chl_lfsr;
   localparam state_t          Taps   = state_t'(chl_pkg::lfsr_taps(Width));
   localparam state_t          Reset  = state_t'(ResetValue);
   localparam logic            Full   = (Width <= MaxFullWidth);
-  localparam longint unsigned Period = (64'(1) << Width) - 64'(1);
+  localparam longint unsigned Period = {64{1'b1}} >> (64 - Width);
 
   logic   en, load;
   state_t d, q;

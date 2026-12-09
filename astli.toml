@@ -5,9 +5,6 @@
 name = "chlotzli"
 include-dirs = ["include"]
 dev = ["test/**", "syn/**", "formal/**"]
-# On in every run of this package, `--no-features` or not; `checks` is not, so `just synth` and
-# `just formal` leave it out and the recipes that want it name it.
-dev-features = ["vip"]
 
 # Simulation checks, bound into the cells; never needed for synthesis. A dependent turns them on
 # with a feature of its own, e.g. `sim = { dependencies = ["chlotzli/checks"] }`.
@@ -24,9 +21,17 @@ allow = ["explicit-begin", "forbid-async-reset"]
 
 # A default time unit for the modules without one, the cells and tests here. Verilator's own
 # default is 1 ns already, but it warns about every such module next to the ones in `vip/` that
-# declare a unit (TIMESCALEMOD); a default given here silences that and pins the unit.
+# declare a unit (TIMESCALEMOD); a default given here silences that and pins the unit. Every run
+# leaves out Verilator's simulation report.
 [profile.dev.verilator]
-args = ["--timescale", "1ns/1ps"]
+args     = ["--timescale", "1ns/1ps"]
+run-args = ["+verilator+quiet"]
 
 [profile.release.verilator]
-args = ["--timescale", "1ns/1ps"]
+args     = ["--timescale", "1ns/1ps"]
+run-args = ["+verilator+quiet"]
+
+# The simulation checks and testbench pieces, on for every test and off for every other top, such
+# as those in `syn/`.
+[test]
+features = ["checks", "vip"]

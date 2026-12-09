@@ -57,10 +57,11 @@ module chl_tech_sram_1rw #(
 
   logic [DataWidth-1:0] mem_q[NumWords];
   logic [DataWidth-1:0] rdata_q, rdata_d;
-  logic write, read;
+  logic read;
+  logic [NumBytes-1:0] byte_we;
 
-  assign write    = req_i && we_i;
   assign read     = req_i && !we_i;
+  assign byte_we  = {NumBytes{req_i && we_i}} & be_i;
   assign rdata_d  = mem_q[addr_i];
   assign rdata_o  = rdata_q;
   assign status_o = '0;
@@ -68,10 +69,8 @@ module chl_tech_sram_1rw #(
   // One process for the whole array, so that simulators and synthesis see a memory rather than
   // a flop per word.
   always_ff @(posedge clk_i) begin
-    if (write) begin
-      for (int unsigned b = 0; b < NumBytes; b++) begin
-        if (be_i[b]) mem_q[addr_i][b*ByteWidth +: ByteWidth] <= wdata_i[b*ByteWidth +: ByteWidth];
-      end
+    for (int unsigned b = 0; b < NumBytes; b++) begin
+      if (byte_we[b]) mem_q[addr_i][b*ByteWidth +: ByteWidth] <= wdata_i[b*ByteWidth +: ByteWidth];
     end
   end
 

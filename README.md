@@ -136,8 +136,9 @@ sim = { dependencies = ["chlotzli/checks", "chlotzli/vip"] }
 
 <!-- x-release-please-end -->
 
-A package's own features are on by default when you work in it, so pass `--no-features` where
-they must stay out, such as the file list for synthesis. A package cannot name chlotzli in both
+A package's own runs turn on its `default` features, and `[test] features` turns features on for
+its tests alone, so naming `sim` there keeps both parts out of every other top, such as one for
+synthesis; `--no-features` turns both off. A package cannot name chlotzli in both
 `[dependencies]` and `[dev-dependencies]`, so one that uses the cells takes the testbench pieces in
 one of these two ways too. Without astli, add `checks/` and `vip/` to the simulation file list
 only.
@@ -173,7 +174,7 @@ args = ["--timescale", "1ns/1ps"]
 
 ## Development
 
-Needs [astli](https://astli.dev/) 0.6 or later, for `astli test`, Verilator 5 and `just`.
+Needs [astli](https://astli.dev/) 0.8 or later, Verilator 5 and `just`.
 `just synth` also needs [yosys](https://yosyshq.net/yosys/) with its SystemVerilog frontend
 sv-elab (`read_slang`), as in YosysHQ's [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build);
 Homebrew's yosys is built without it. `just synth` runs `yosys` from `PATH`, or the command in `CHL_YOSYS`:

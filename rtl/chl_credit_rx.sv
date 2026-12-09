@@ -28,8 +28,8 @@ module chl_credit_rx #(
   output logic  credit_o
 );
   // Room for an item from the link; low only if the sender broke the credit count, which the
-  // checks catch.
-  logic link_ready;
+  // checks catch. Only they read it, so it is unread without them.
+  (* astli_allow = "unused-signal" *) logic link_ready;
 
   chl_fifo #(
     .data_t(data_t),
