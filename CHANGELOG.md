@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/fischeti/chlotzli/compare/v0.1.0...v0.1.1) (2026-12-09)
+
+
+### Miscellaneous Chores
+
+* release 0.1.1 ([b0cdaab](https://github.com/fischeti/chlotzli/commit/b0cdaab8211905d8bb840572506877837224cb16))
+
 ## 0.1.0 (2026-11-29)
 
 
